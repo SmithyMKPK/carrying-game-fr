@@ -1,0 +1,69 @@
+[gd_scene load_steps=3 format=3 uid="uid://coipg8ac0efxl"]
+
+[ext_resource type="Script" uid="uid://bxmamj3l5jsbt" path="res://debug_battle_popup.gd" id="1_n6oba"]
+[ext_resource type="Script" uid="uid://ccukj3d00hhg3" path="res://weapon_popup.gd" id="2_vs7vo"]
+
+[node name="debug_battle_popup" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_n6oba")
+
+[node name="Popup" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 304.0
+offset_top = 128.0
+offset_right = 848.0
+offset_bottom = 520.0
+color = Color(0.117647, 0, 0, 1)
+
+[node name="Weapon Popup" type="Control" parent="Popup"]
+anchors_preset = 0
+offset_right = 544.0
+offset_bottom = 392.0
+script = ExtResource("2_vs7vo")
+
+[node name="Weapon Label" type="Label" parent="Popup/Weapon Popup"]
+layout_mode = 0
+offset_right = 544.0
+offset_bottom = 28.0
+theme_override_font_sizes/font_size = 20
+text = "placeholder"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Popup/Weapon Popup"]
+layout_mode = 2
+offset_left = 56.0
+offset_top = 64.0
+offset_right = 56.0
+offset_bottom = 64.0
+
+[node name="Button Container" type="VBoxContainer" parent="Popup/Weapon Popup/MarginContainer"]
+layout_mode = 2
+
+[node name="Background Popup" type="Control" parent="Popup"]
+visible = false
+anchors_preset = 0
+offset_right = 496.0
+offset_bottom = 392.0
+
+[node name="Item Popup" type="Control" parent="Popup"]
+visible = false
+anchors_preset = 0
+offset_right = 496.0
+offset_bottom = 392.0
+
+[node name="Back Button" type="Button" parent="Popup"]
+layout_mode = 0
+offset_top = 336.0
+offset_right = 544.0
+offset_bottom = 367.0
+text = "Back"
+flat = true
+
+[connection signal="pressed" from="Popup/Back Button" to="." method="_on_back_button_pressed"]

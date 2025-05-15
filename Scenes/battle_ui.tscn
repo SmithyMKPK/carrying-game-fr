@@ -1,0 +1,360 @@
+[gd_scene load_steps=11 format=3 uid="uid://dx1b2rjw58ruq"]
+
+[ext_resource type="Theme" uid="uid://dlmd1ltpoedew" path="res://Assets/health_bar_theme.tres" id="1_4blpl"]
+[ext_resource type="Script" uid="uid://cv5qljuq3ajdb" path="res://Scripts/lvl_50_char_panel.gd" id="1_6sbxc"]
+[ext_resource type="Script" uid="uid://bf8vj37wrojff" path="res://Scripts/gui_main_menu.gd" id="1_a7smn"]
+[ext_resource type="Theme" uid="uid://cyuubgoyvl5kg" path="res://Assets/exp_bar_theme.tres" id="2_6sbxc"]
+[ext_resource type="Theme" uid="uid://duq4mc4ri8cgy" path="res://Assets/mp_bar_theme.tres" id="3_nm010"]
+[ext_resource type="Script" uid="uid://uhcyv1gnexer" path="res://Scripts/lvl_1_char_panel.gd" id="5_nm010"]
+[ext_resource type="Script" uid="uid://sbw3p76ngjwh" path="res://Scripts/fight_gui.gd" id="7_scq05"]
+
+[sub_resource type="Animation" id="Animation_6lbqc"]
+length = 4.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(904, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_d07u5"]
+resource_name = "Sliding Bar"
+length = 4.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(904, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rvbdk"]
+_data = {
+&"RESET": SubResource("Animation_6lbqc"),
+&"Sliding Bar": SubResource("Animation_d07u5")
+}
+
+[node name="Battle UI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Lvl50Char Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 448.0
+offset_right = 384.0
+offset_bottom = 512.0
+script = ExtResource("1_6sbxc")
+
+[node name="Lvl50Char You Label" type="Label" parent="Lvl50Char Panel"]
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 23.0
+text = "You"
+
+[node name="Lvl50Char Level Label" type="Label" parent="Lvl50Char Panel"]
+layout_mode = 0
+offset_left = 64.0
+offset_right = 96.0
+offset_bottom = 23.0
+text = "EXP"
+
+[node name="Lvl50Char HP Bar" type="ProgressBar" parent="Lvl50Char Panel"]
+layout_mode = 0
+offset_top = 40.0
+offset_right = 160.0
+offset_bottom = 67.0
+theme = ExtResource("1_4blpl")
+
+[node name="Lvl50Char XP Bar" type="ProgressBar" parent="Lvl50Char Panel"]
+layout_mode = 0
+offset_left = 96.0
+offset_right = 192.0
+offset_bottom = 24.0
+theme = ExtResource("2_6sbxc")
+value = 100.0
+show_percentage = false
+
+[node name="Lvl50Char MP Bar" type="ProgressBar" parent="Lvl50Char Panel"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 40.0
+offset_right = 320.0
+offset_bottom = 67.0
+theme = ExtResource("3_nm010")
+
+[node name="Lvl50Char Level Indicator Label" type="Label" parent="Lvl50Char Panel"]
+layout_mode = 0
+offset_left = 96.0
+offset_right = 192.0
+offset_bottom = 23.0
+theme_override_colors/font_color = Color(0, 1, 0, 1)
+text = "LVL: MAX"
+horizontal_alignment = 1
+
+[node name="Lvl1Char Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 768.0
+offset_top = 448.0
+offset_right = 1088.0
+offset_bottom = 512.0
+script = ExtResource("5_nm010")
+
+[node name="Lvl1Char You Label" type="Label" parent="Lvl1Char Panel"]
+layout_mode = 0
+offset_left = 272.0
+offset_right = 315.0
+offset_bottom = 23.0
+text = "Noob"
+horizontal_alignment = 2
+
+[node name="Lvl1Char Level Label" type="Label" parent="Lvl1Char Panel"]
+layout_mode = 0
+offset_left = 128.0
+offset_right = 160.0
+offset_bottom = 23.0
+text = "EXP"
+
+[node name="Lvl1Char HP Bar" type="ProgressBar" parent="Lvl1Char Panel"]
+layout_mode = 0
+offset_top = 40.0
+offset_right = 160.0
+offset_bottom = 67.0
+theme = ExtResource("1_4blpl")
+
+[node name="Lvl1Char XP Bar" type="ProgressBar" parent="Lvl1Char Panel"]
+layout_mode = 0
+offset_left = 160.0
+offset_right = 256.0
+offset_bottom = 24.0
+theme = ExtResource("2_6sbxc")
+show_percentage = false
+
+[node name="Lvl1Char MP Bar" type="ProgressBar" parent="Lvl1Char Panel"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 40.0
+offset_right = 320.0
+offset_bottom = 67.0
+theme = ExtResource("3_nm010")
+
+[node name="Lvl1Char Level Indicator Label" type="Label" parent="Lvl1Char Panel"]
+layout_mode = 0
+offset_left = 160.0
+offset_right = 256.0
+offset_bottom = 23.0
+text = "LVL: 1"
+horizontal_alignment = 1
+
+[node name="Player Textbox" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 512.0
+offset_right = 1088.0
+offset_bottom = 648.0
+color = Color(0.117647, 0, 0, 1)
+
+[node name="Main Menu GUI" type="Control" parent="Player Textbox"]
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 136.0
+script = ExtResource("1_a7smn")
+
+[node name="Label" type="Label" parent="Player Textbox/Main Menu GUI"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = -8.0
+offset_right = 1024.0
+offset_bottom = 34.0
+theme_override_font_sizes/font_size = 30
+text = "What Will You Do?"
+horizontal_alignment = 1
+
+[node name="Fight Button" type="Button" parent="Player Textbox/Main Menu GUI"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 32.0
+offset_right = 416.0
+offset_bottom = 72.0
+text = "FIGHT"
+
+[node name="Items Button" type="Button" parent="Player Textbox/Main Menu GUI"]
+layout_mode = 0
+offset_left = 608.0
+offset_top = 32.0
+offset_right = 960.0
+offset_bottom = 72.0
+text = "ITEMS"
+
+[node name="Run Button" type="Button" parent="Player Textbox/Main Menu GUI"]
+layout_mode = 0
+offset_left = 608.0
+offset_top = 88.0
+offset_right = 960.0
+offset_bottom = 128.0
+text = "RUN"
+
+[node name="Magic Button" type="Button" parent="Player Textbox/Main Menu GUI"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 88.0
+offset_right = 416.0
+offset_bottom = 128.0
+text = "MAGIC"
+
+[node name="Run GUI" type="Control" parent="Player Textbox"]
+visible = false
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 136.0
+
+[node name="Run Results" type="Label" parent="Player Textbox/Run GUI"]
+layout_mode = 0
+offset_right = 1024.0
+offset_bottom = 136.0
+theme_override_font_sizes/font_size = 50
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Magic GUI" type="Control" parent="Player Textbox"]
+visible = false
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 136.0
+
+[node name="Magic Label" type="Label" parent="Player Textbox/Magic GUI"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = -8.0
+offset_right = 1024.0
+offset_bottom = 34.0
+theme_override_font_sizes/font_size = 30
+text = "MAGIC"
+horizontal_alignment = 1
+
+[node name="Divine Healing Button" type="Button" parent="Player Textbox/Magic GUI"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 32.0
+offset_right = 416.0
+offset_bottom = 72.0
+tooltip_text = "\"Healing from the gods\" they say... (30-35 MP)"
+text = "Divine Healing"
+
+[node name="Judegement Button" type="Button" parent="Player Textbox/Magic GUI"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 88.0
+offset_right = 416.0
+offset_bottom = 128.0
+tooltip_text = "A precisely aimed blast of pure energy. Somehow misses half the time anyway. (20 MP)"
+text = "Judgement"
+
+[node name="Heaven\'s Wrath Button" type="Button" parent="Player Textbox/Magic GUI"]
+layout_mode = 0
+offset_left = 608.0
+offset_top = 32.0
+offset_right = 960.0
+offset_bottom = 72.0
+tooltip_text = "Summon a wave of elemental force. It’s flashy, but the damage? Eh. (40–45 MP)"
+text = "Heaven's Wrath"
+
+[node name="Sacred Mana Spring Button" type="Button" parent="Player Textbox/Magic GUI"]
+layout_mode = 0
+offset_left = 608.0
+offset_top = 88.0
+offset_right = 960.0
+offset_bottom = 128.0
+tooltip_text = "Summon a weird lookin spring of energy... that somehow only gives 10 MP... (25 MP)"
+text = "Sacred Mana Spring"
+
+[node name="Magic Back Button" type="Button" parent="Player Textbox/Magic GUI"]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 56.0
+offset_right = 584.0
+offset_bottom = 96.0
+text = "Back"
+
+[node name="Fight GUI" type="Control" parent="Player Textbox"]
+visible = false
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 136.0
+script = ExtResource("7_scq05")
+
+[node name="Attack Label" type="Label" parent="Player Textbox/Fight GUI"]
+layout_mode = 0
+offset_right = 1024.0
+offset_bottom = 42.0
+theme_override_font_sizes/font_size = 30
+text = "WHICH TYPE OF ATTACK WOULD YOU LIKE TO MAKE?"
+horizontal_alignment = 1
+
+[node name="Fight Bar" type="ColorRect" parent="Player Textbox/Fight GUI"]
+visible = false
+layout_mode = 0
+offset_left = 48.0
+offset_top = 16.0
+offset_right = 960.0
+offset_bottom = 120.0
+color = Color(0, 0, 0, 1)
+
+[node name="Fight Dot" type="ColorRect" parent="Player Textbox/Fight GUI/Fight Bar"]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 104.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Player Textbox/Fight GUI/Fight Bar/Fight Dot"]
+libraries = {
+&"": SubResource("AnimationLibrary_rvbdk")
+}
+speed_scale = 10.0
+
+[node name="Light Attack Button" type="Button" parent="Player Textbox/Fight GUI"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 40.0
+offset_right = 320.0
+offset_bottom = 104.0
+text = "LIGHT ATTACK"
+
+[node name="Heavy Attack Button" type="Button" parent="Player Textbox/Fight GUI"]
+layout_mode = 0
+offset_left = 704.0
+offset_top = 40.0
+offset_right = 960.0
+offset_bottom = 104.0
+text = "HEAVY ATTACK"
+
+[node name="Attack Back Button" type="Button" parent="Player Textbox/Fight GUI"]
+layout_mode = 0
+offset_left = 432.0
+offset_top = 48.0
+offset_right = 592.0
+offset_bottom = 88.0
+text = "Back"
+
+[connection signal="pressed" from="Player Textbox/Main Menu GUI/Fight Button" to="Player Textbox/Main Menu GUI" method="_on_fight_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Main Menu GUI/Run Button" to="Player Textbox/Main Menu GUI" method="_on_run_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Main Menu GUI/Magic Button" to="Player Textbox/Main Menu GUI" method="_on_magic_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Magic GUI/Magic Back Button" to="Player Textbox/Main Menu GUI" method="_on_magic_back_button_pressed"]
+[connection signal="animation_finished" from="Player Textbox/Fight GUI/Fight Bar/Fight Dot/AnimationPlayer" to="Player Textbox/Fight GUI" method="_on_animation_player_animation_finished"]
+[connection signal="pressed" from="Player Textbox/Fight GUI/Light Attack Button" to="Player Textbox/Fight GUI" method="_on_light_attack_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Fight GUI/Heavy Attack Button" to="Player Textbox/Fight GUI" method="_on_heavy_attack_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Fight GUI/Attack Back Button" to="Player Textbox/Fight GUI" method="_on_attack_back_button_pressed"]

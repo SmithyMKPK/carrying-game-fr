@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3 uid="uid://y7xhfpiiw7es"]
+
+[ext_resource type="Script" uid="uid://svgd5u6gd6v4" path="res://Scripts/enemy_scene.gd" id="1_5ikq2"]
+[ext_resource type="Theme" uid="uid://dlmd1ltpoedew" path="res://Assets/health_bar_theme.tres" id="3_23b2i"]
+
+[node name="enemy_scene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+script = ExtResource("1_5ikq2")
+
+[node name="Enemy Sprite" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 128.0
+expand_mode = 1
+
+[node name="Enemy Name" type="Label" parent="Enemy Sprite"]
+layout_mode = 0
+offset_top = -24.0
+offset_right = 128.0
+offset_bottom = -1.0
+
+[node name="ProgressBar" type="ProgressBar" parent="Enemy Sprite"]
+layout_mode = 0
+offset_top = 128.0
+offset_right = 128.0
+offset_bottom = 155.0
+theme = ExtResource("3_23b2i")
+show_percentage = false
+
+[node name="Select Enemy Button" type="Button" parent="Enemy Sprite"]
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 128.0
+disabled = true
+flat = true
+
+[connection signal="pressed" from="Enemy Sprite/Select Enemy Button" to="." method="_on_select_enemy_button_pressed"]

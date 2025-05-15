@@ -1,0 +1,59 @@
+[gd_scene load_steps=5 format=3 uid="uid://booi7s8sj6oic"]
+
+[ext_resource type="Script" uid="uid://bmlqmtn64nju" path="res://Scripts/running_animation.gd" id="1_15js4"]
+
+[sub_resource type="Animation" id="Animation_15js4"]
+length = 3.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:text")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2, 2.68),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": ["Running", "Running .", "Running . .", "Running . . ."]
+}
+
+[sub_resource type="Animation" id="Animation_wv563"]
+resource_name = "Running_Animation"
+length = 3.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:text")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2, 3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": ["Running", "Running . ", "Running . .", "Running . . ."]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_v43tf"]
+_data = {
+&"RESET": SubResource("Animation_15js4"),
+&"Running_Animation": SubResource("Animation_wv563")
+}
+
+[node name="running_animation" type="CanvasLayer"]
+script = ExtResource("1_15js4")
+
+[node name="Label" type="Label" parent="."]
+offset_left = 64.0
+offset_top = 504.0
+offset_right = 1088.0
+offset_bottom = 648.0
+theme_override_font_sizes/font_size = 50
+text = "Running"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Label")
+libraries = {
+&"": SubResource("AnimationLibrary_v43tf")
+}
