@@ -34,9 +34,8 @@ func _on_animation_player_animation_finished(anim_name):
 	if anim_name == "Sliding Bar":
 		print("Miss!")
 		BattleTextAnimation.transition("miss_animation")
-		# End turn
 		await get_tree().create_timer(2).timeout
-		print("Ended turn")
+		BattleManager.turnCycle()
 
 func _on_attack_back_button_pressed():
 	if $"Attack Label".text == "Which enemy are you targeting?":
@@ -53,8 +52,5 @@ func _on_attack_back_button_pressed():
 
 func _process(_delta):
 	if Input.is_action_just_pressed("Select") && $"Fight Bar/Fight Dot/AnimationPlayer".current_animation == "Sliding Bar":
-		BattleManager.meleedamageCalculator($"Fight Bar/Fight Dot/AnimationPlayer".current_animation_position)
 		$"Fight Bar/Fight Dot/AnimationPlayer".pause()
-		await get_tree().create_timer(2).timeout
-		# End turn
-		print("Ended turn")
+		BattleManager.meleedamageCalculator($"Fight Bar/Fight Dot/AnimationPlayer".current_animation_position)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://dx1b2rjw58ruq"]
+[gd_scene load_steps=13 format=3 uid="uid://dx1b2rjw58ruq"]
 
 [ext_resource type="Theme" uid="uid://dlmd1ltpoedew" path="res://Assets/health_bar_theme.tres" id="1_4blpl"]
 [ext_resource type="Script" uid="uid://cv5qljuq3ajdb" path="res://Scripts/lvl_50_char_panel.gd" id="1_6sbxc"]
@@ -7,6 +7,8 @@
 [ext_resource type="Theme" uid="uid://duq4mc4ri8cgy" path="res://Assets/mp_bar_theme.tres" id="3_nm010"]
 [ext_resource type="Script" uid="uid://uhcyv1gnexer" path="res://Scripts/lvl_1_char_panel.gd" id="5_nm010"]
 [ext_resource type="Script" uid="uid://sbw3p76ngjwh" path="res://Scripts/fight_gui.gd" id="7_scq05"]
+[ext_resource type="Script" uid="uid://b3tmmc1ffmmtm" path="res://Scripts/item_gui.gd" id="8_d07u5"]
+[ext_resource type="Script" uid="uid://cywy64dbpcwin" path="res://Scripts/general_text_label.gd" id="9_6lbqc"]
 
 [sub_resource type="Animation" id="Animation_6lbqc"]
 length = 4.0
@@ -160,6 +162,20 @@ offset_right = 256.0
 offset_bottom = 23.0
 text = "LVL: 1"
 horizontal_alignment = 1
+
+[node name="Player Status Effects" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 408.0
+offset_right = 384.0
+offset_bottom = 448.0
+
+[node name="Noob Status Effects" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 768.0
+offset_top = 408.0
+offset_right = 1088.0
+offset_bottom = 448.0
 
 [node name="Player Textbox" type="ColorRect" parent="."]
 layout_mode = 0
@@ -350,7 +366,68 @@ offset_right = 592.0
 offset_bottom = 88.0
 text = "Back"
 
+[node name="Item GUI" type="Control" parent="Player Textbox"]
+visible = false
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 136.0
+script = ExtResource("8_d07u5")
+
+[node name="Item Label" type="Label" parent="Player Textbox/Item GUI"]
+layout_mode = 0
+offset_right = 1024.0
+offset_bottom = 23.0
+text = "placeholder"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="Item Back Button" type="Button" parent="Player Textbox/Item GUI"]
+layout_mode = 0
+offset_top = 104.0
+offset_right = 1024.0
+offset_bottom = 136.0
+text = "Back"
+flat = true
+
+[node name="Button Container" type="HBoxContainer" parent="Player Textbox/Item GUI"]
+layout_mode = 0
+offset_top = 24.0
+offset_right = 1024.0
+offset_bottom = 112.0
+alignment = 1
+
+[node name="You Button" type="Button" parent="Player Textbox/Item GUI"]
+visible = false
+layout_mode = 0
+offset_top = 48.0
+offset_right = 448.0
+offset_bottom = 79.0
+text = "You"
+
+[node name="Noob Button" type="Button" parent="Player Textbox/Item GUI"]
+visible = false
+layout_mode = 0
+offset_left = 576.0
+offset_top = 48.0
+offset_right = 1024.0
+offset_bottom = 79.0
+text = "Noob"
+
+[node name="General Text Label" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 64.0
+offset_top = 512.0
+offset_right = 1088.0
+offset_bottom = 648.0
+theme_override_font_sizes/font_size = 40
+text = "Placeholder"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("9_6lbqc")
+
 [connection signal="pressed" from="Player Textbox/Main Menu GUI/Fight Button" to="Player Textbox/Main Menu GUI" method="_on_fight_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Main Menu GUI/Items Button" to="Player Textbox/Main Menu GUI" method="_on_items_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Main Menu GUI/Run Button" to="Player Textbox/Main Menu GUI" method="_on_run_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Main Menu GUI/Magic Button" to="Player Textbox/Main Menu GUI" method="_on_magic_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Magic GUI/Magic Back Button" to="Player Textbox/Main Menu GUI" method="_on_magic_back_button_pressed"]
@@ -358,3 +435,5 @@ text = "Back"
 [connection signal="pressed" from="Player Textbox/Fight GUI/Light Attack Button" to="Player Textbox/Fight GUI" method="_on_light_attack_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Fight GUI/Heavy Attack Button" to="Player Textbox/Fight GUI" method="_on_heavy_attack_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Fight GUI/Attack Back Button" to="Player Textbox/Fight GUI" method="_on_attack_back_button_pressed"]
+[connection signal="visibility_changed" from="Player Textbox/Item GUI" to="Player Textbox/Item GUI" method="_on_visibility_changed"]
+[connection signal="pressed" from="Player Textbox/Item GUI/Item Back Button" to="Player Textbox/Item GUI" method="_on_item_back_button_pressed"]

@@ -1,7 +1,5 @@
 extends CanvasLayer
 
-signal on_running_transition_finished
-
 @onready var runningLabel = $Label
 @onready var animationPlayer = $AnimationPlayer
 

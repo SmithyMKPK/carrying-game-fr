@@ -4,9 +4,17 @@ extends Control
 @onready var enemyNameLabel = $"Enemy Sprite/Enemy Name"
 @onready var enemySprite = $"Enemy Sprite"
 
+var enemyData: EnemyData
+var RNG = RandomNumberGenerator.new()
+var statusEffects = []
+
+signal finished_applying_stats()
+signal error_in_attack(type)
+signal chosen_attack(attack)
 
 func configure(enemyName):
 	var data = EnemyIndex.getEnemyData(enemyName)
+	enemyData = data
 	
 	progressBar.max_value = data.maxHealth
 	progressBar.value = data.maxHealth
@@ -22,3 +30,58 @@ func deactivateTargetingMode():
 func _on_select_enemy_button_pressed():
 	BattleManager.reportEnemyTargeted(self)
 	$"Enemy Sprite/Select Enemy Button".disabled = true
+
+func updateEnemyProgressBar(damage):
+	progressBar.value -= round(damage)
+
+func chooseAttack():
+	var randomAttackIndex = randi_range(0, self.enemyData.moves.size() - 1)
+	if self.enemyData.moves[randomAttackIndex].type == "Defense" or self.enemyData.moves[randomAttackIndex].type == "Special":
+		emit_signal("chosen_attack", self.enemyData.moves[randomAttackIndex], self.enemyNameLabel.text)
+		await get_tree().create_timer(1).timeout
+		BattleManager.npcMoveCalculator(self.enemyData.moves[randomAttackIndex], self.enemyData.atkScaling, self)
+	else:
+		emit_signal("chosen_attack", self.enemyData.moves[randomAttackIndex], self.enemyNameLabel.text)
+		await get_tree().create_timer(1).timeout
+		BattleManager.npcMoveCalculator(self.enemyData.moves[randomAttackIndex], self.enemyData.atkScaling, chooseTarget())
+
+func chooseTarget():
+	var target = randi_range(0, 1)
+	return "Player" if target == 0 else "Noob"
+
+
+func applyStatusEffect(effectName, turnPower, icon):
+	for effect in statusEffects:
+		if effect["name"] == effectName:
+			effect["turnPower"] -= 1
+			if effect["turnPower"] <= 0:
+				statusEffects.erase(effect)
+			updateStatusIcons()
+			return
+	var newEffect = {
+	"name":  effectName,
+	"turnPower": turnPower,
+	"icon": load(icon)
+	}
+	statusEffects.append(newEffect)
+	updateStatusIcons()
+	await get_tree().create_timer(3).timeout
+	emit_signal("finished_applying_stats")
+
+func updateStatusIcons():
+	var container = $"Enemy Sprite/Enemy Status Effects"
+	for child in container.get_children():
+		child.queue_free()
+	
+	for effect in statusEffects:
+		var icon = TextureRect.new()
+		icon.texture = effect["icon"]
+		icon.name = effect["name"]
+		icon.tooltip_text = str(effect["turnPower"]) + " turns left"
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		container.add_child(icon)
+
+func removeStatusEffect(effectName):
+	for child in $"Enemy Sprite/Enemy Status Effects".get_children():
+		if child["name"] == effectName:
+			child.queue_free()

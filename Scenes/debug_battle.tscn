@@ -59,3 +59,4 @@ horizontal_alignment = 1
 [connection signal="pressed" from="Button Container/Summon Enemy Button" to="." method="_on_summon_enemy_button_pressed"]
 [connection signal="pressed" from="Button Container/Set Player Weapon Button" to="." method="_on_set_player_weapon_button_pressed"]
 [connection signal="pressed" from="Button Container/Set Noob Weapon Button" to="." method="_on_set_noob_weapon_button_pressed"]
+[connection signal="pressed" from="Button Container/Give Item Button" to="." method="_on_give_item_button_pressed"]

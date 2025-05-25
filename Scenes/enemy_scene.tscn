@@ -40,4 +40,10 @@ offset_bottom = 128.0
 disabled = true
 flat = true
 
+[node name="Enemy Status Effects" type="HBoxContainer" parent="Enemy Sprite"]
+layout_mode = 0
+offset_top = 152.0
+offset_right = 128.0
+offset_bottom = 176.0
+
 [connection signal="pressed" from="Enemy Sprite/Select Enemy Button" to="." method="_on_select_enemy_button_pressed"]
