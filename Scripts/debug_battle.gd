@@ -19,6 +19,9 @@ func _ready():
 	BattleManager.connect("apply_noob_or_player_stat_effect", Callable(self, "_on_apply_noob_or_player_stat_effect"))
 	BattleManager.connect("noob_select_move", Callable(self, "_on_noob_select_move"))
 	BattleManager.connect("remove_noob_or_player_stat_effect", Callable(self, "_on_remove_noob_or_player_stat_effect"))
+	BattleManager.connect("attack_dodged", Callable(self, "_on_attack_dodged"))
+	BattleManager.connect("arrive_at_paralyzed_enemy", Callable(self, "_on_arrive_at_paralyzed_enemy"))
+	BattleManager.connect("arrive_at_poison_burn_enemy", Callable(self, "_on_arrive_at_poison_burn_enemy"))
 	fightUI.connect("attack_mode_selected", Callable(self, "_on_attack_mode_selected"))
 	fightUI.connect("attack_phase_cancelled", Callable(self, "_on_attack_phase_cancelled"))
 	itemUI.connect("item_used_on_target", Callable(self, "_on_item_used"))
@@ -69,8 +72,11 @@ func _on_damage_finished(target, damage):
 			for enemy in enemyContainer.get_children():
 				if enemy == target:
 					enemy.updateEnemyProgressBar(damage)
+					enemy.damageDealtLabel.visible = true
+					enemy.damageDealtLabel.text = str(damage)
 					await get_tree().create_timer(3).timeout
 					$"Battle UI/Player Textbox/Fight GUI/Fight Bar/Fight Dot/AnimationPlayer".stop()
+					enemy.damageDealtLabel.visible = false
 					BattleManager.turnCycle()
 
 func _on_set_player_weapon_button_pressed():
@@ -106,7 +112,7 @@ func _on_turn_declared(person):
 		mainMenuGUI.playerTurnChecker(false)
 		print("NOOB TURN")
 		BattleManager.updateEffects(person)
-		BattleManager.noobTurnCalculator(RNG.randi_range(75, 95), noobSelectEnemy())
+		BattleManager.noobTurnCalculator(50, noobSelectEnemy())
 	else:
 		print("Unknown turn holder: ", person)
 
@@ -187,3 +193,22 @@ func _on_remove_noob_or_player_stat_effect(playerNoob, effect):
 	else:
 		if $"Battle UI/Noob Status Effects".has_node(effect):
 			$"Battle UI/Noob Status Effects".get_node(effect).queue_free()
+
+func _on_attack_dodged():
+	await get_tree().create_timer(3).timeout
+	BattleManager.turnCycle()
+
+func _on_arrive_at_paralyzed_enemy(target):
+	$"Battle UI/General Text Label".setText("Paralysis Announcement", null, target, null)
+	await get_tree().create_timer(3).timeout
+	BattleManager.turnCycle()
+
+func _on_arrive_at_poison_burn_enemy(target, damage, burnPoison):
+	if str(target) == "Noob":
+		$"Battle UI/Lvl1Char Panel".updateHPBar(damage)
+	elif str(target) == "Player":
+		$"Battle UI/Lvl50Char Panel".updateHPBar(damage)
+	else:
+		target.updateEnemyProgressBar(damage)
+	await get_tree().create_timer(1).timeout
+	$"Battle UI/General Text Label".setText("Burn / Poison Announcement", damage, target, burnPoison)

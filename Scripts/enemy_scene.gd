@@ -3,9 +3,12 @@ extends Control
 @onready var progressBar = $"Enemy Sprite/ProgressBar"
 @onready var enemyNameLabel = $"Enemy Sprite/Enemy Name"
 @onready var enemySprite = $"Enemy Sprite"
+@onready var damageDealtLabel = $"Enemy Sprite/Damage Dealt Label"
 
 var enemyData: EnemyData
 var RNG = RandomNumberGenerator.new()
+var baseStats = {}
+var currentStats = {}
 var statusEffects = []
 
 signal finished_applying_stats()
@@ -15,11 +18,15 @@ signal chosen_attack(attack)
 func configure(enemyName):
 	var data = EnemyIndex.getEnemyData(enemyName)
 	enemyData = data
+	baseStats["HP"] = data.maxHealth
+	baseStats["Speed"] = data.speed
 	
 	progressBar.max_value = data.maxHealth
 	progressBar.value = data.maxHealth
 	enemyNameLabel.text = data.name
 	enemySprite.texture = data.sprite
+	
+	currentStats = baseStats.duplicate()
 
 func activateTargetingMode():
 	$"Enemy Sprite/Select Enemy Button".disabled = false
@@ -32,7 +39,7 @@ func _on_select_enemy_button_pressed():
 	$"Enemy Sprite/Select Enemy Button".disabled = true
 
 func updateEnemyProgressBar(damage):
-	progressBar.value -= round(damage)
+	progressBar.value -= damage
 
 func chooseAttack():
 	var randomAttackIndex = randi_range(0, self.enemyData.moves.size() - 1)
@@ -51,19 +58,26 @@ func chooseTarget():
 
 
 func applyStatusEffect(effectName, turnPower, icon):
+	# Checks if the effect already exists
 	for effect in statusEffects:
 		if effect["name"] == effectName:
-			effect["turnPower"] -= 1
-			if effect["turnPower"] <= 0:
-				statusEffects.erase(effect)
-			updateStatusIcons()
-			return
+			statusEffects.erase(effect)
+	
 	var newEffect = {
 	"name":  effectName,
 	"turnPower": turnPower,
 	"icon": load(icon)
 	}
 	statusEffects.append(newEffect)
+	
+	match effectName:
+		"Burn":
+			currentStats["Speed"] * 1.1
+		"Paralysis":
+			pass
+		"Poison":
+			pass
+	
 	updateStatusIcons()
 	await get_tree().create_timer(3).timeout
 	emit_signal("finished_applying_stats")
@@ -85,3 +99,6 @@ func removeStatusEffect(effectName):
 	for child in $"Enemy Sprite/Enemy Status Effects".get_children():
 		if child["name"] == effectName:
 			child.queue_free()
+			match effectName:
+				"Burn":
+					currentStats["Speed"] = baseStats["Speed"]

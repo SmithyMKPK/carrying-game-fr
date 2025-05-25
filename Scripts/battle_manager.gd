@@ -14,6 +14,9 @@ signal summon_attempt(target)
 signal noob_select_move(move)
 signal apply_noob_or_player_stat_effect(noobPlayer)
 signal remove_noob_or_player_stat_effect(noobPlayer, effect)
+signal arrive_at_paralyzed_enemy(target)
+signal arrive_at_poison_burn_enemy(target, damage, burnPoison)
+signal attack_dodged()
 
 # Keeps the targeted enemy to determine current status effects, damage resistences, etc
 func reportEnemyTargeted(enemy):
@@ -25,14 +28,29 @@ func meleedamageCalculator(time):
 	var weaponUsed = Global.playerWeapon
 	var weaponScaling = Global.playerAtkScaling
 	var damage = 0.0
+	var isCrit = critDamageCalculator()
+	var didDodge = dodgedCalculator()
+	var isHeavy = heavyLightBonus()
+	var defenseMultiplier
+	var critMultiplier = 1.5 if isCrit else 1.0
+	var heavyMultiplier = 1.10 if isHeavy else 1.0
+	var rngFactor = RNG.randf_range(0.95, 1.05)
+	
+	if didDodge:
+		BattleTextAnimation.transition("dodged_animation")
+		emit_signal("attack_dodged")
+		return
+	if targetEnemy.statusEffects.has("Defense"):
+		defenseMultiplier = 0.5
+	else:
+		defenseMultiplier = 1.0
 	
 	# Timingerror will take the absolute value of the distance between the player's click and the "sweet spot" of the attack
 	var timingError = abs(time - 2.0)
 	# TimingMinigameResults, by using clamp, always ensures that the value will always return as a value in between 0.01 and 1.0.
 	var timingMinigameResults = clamp(1.0 - (timingError / 2.0), 0.01, 1.0)
 	if weaponUsed != null:
-		damage = snappedf((weaponUsed.atkPwr * weaponScaling) * timingMinigameResults * critDamageCalculator() * heavyLightBonus() * dodgedCalculator() * RNG.randf_range(0.95, 1.05), 0.01)
-		print(damage)
+		damage = snappedf((weaponUsed.atkPwr * weaponScaling) * timingMinigameResults * critMultiplier * heavyMultiplier * defenseMultiplier * rngFactor, 0.01)
 		emit_signal("damage_finished", targetEnemy, damage)
 	else:
 		emit_signal("damage_finished", targetEnemy, damage)
@@ -40,32 +58,61 @@ func meleedamageCalculator(time):
 
 # For when the mobs + noob decide to play stabby stabby
 func npcMoveCalculator(selectedMove, atkScaling, target):
+	var isCrit = critDamageCalculator()
+	var didDodge = dodgedCalculator()
 	var damage = 0.0
+	var isBuffed = false
+	
+	if str(target) == "Player":
+		if statChecker(Global.playerStatusEffects, "Defense"):
+			isBuffed = true
+	elif str(target) == "Noob":
+		if statChecker(Global.npcStatusEffects, "Defense"):
+			isBuffed = true
+	var defenseMultiplier = 0.5 if isBuffed else 1.0
+	var critMultiplier = 1.5 if isCrit else 1.0
+	var rngFactor = RNG.randf_range(0.95, 1.05)
+	
 	match selectedMove["type"]:
-		"Physical":
-			var isBuffed
-			if str(target) == "Player":
-				if statChecker(Global.playerStatusEffects, "Defense"):
-					isBuffed = true
-			elif str(target) == "Noob":
-				if statChecker(Global.npcStatusEffects, "Defense"):
-					isBuffed = true
-			var defenseMultiplier = 0.5 if isBuffed else 1.0
-			damage = snappedf((atkScaling * selectedMove["Damage"]) * critDamageCalculator() * dodgedCalculator() * defenseMultiplier * RNG.randf_range(0.95, 1.05), 0.01)
-			print(damage)
+		"Physical", "Elemental":
+			if didDodge:
+				BattleTextAnimation.transition("dodged_animation")
+				emit_signal("attack_dodged")
+				return
+			damage = snappedf((atkScaling * selectedMove["Damage"]) * critMultiplier * defenseMultiplier * rngFactor, 0.01)
+			
+			if selectedMove["type"] == "Elemental":
+				var elements = ["Burn", "Paralysis", "Poison"]
+				var durations = {
+					"Burn": 3,
+					"Paralysis": 2,
+					"Poison": 5
+				}
+				var chosenElementIndex = elementalEffectCalculator()
+				if chosenElementIndex < elements.size():
+					var chosenElement = elements[chosenElementIndex]
+					var spritePath = ""
+					match chosenElement:
+						"Burn":
+							spritePath = "res://Assets/Burn Sprite.png"
+						"Poison":
+							spritePath = "res://Assets/Poison Sprite.png"
+						"Paralysis":
+							spritePath = "res://Assets/Paralysis Sprite.png"
+					var duration = durations[chosenElement]
+					if str(target) in ["Noob", "Player"]:
+						emit_signal("apply_noob_or_player_stat_effect", target, chosenElement, duration, spritePath)
+					else:
+						target.applyStatusEffect(chosenElement, duration, spritePath)
 			emit_signal("damage_finished", target, damage)
 		"Defense":
 			if str(target) == "Noob":
-				# Allows Debug Battle to set the respective stat to the player/noob
-				emit_signal("apply_noob_or_player_stat_effect", target, "Defense", 2, "res://Assets/Shield.png") 
+				emit_signal("apply_noob_or_player_stat_effect", target, "Defense", 2, "res://Assets/Shield.png")
 			else:
 				target.applyStatusEffect("Defense", 2, "res://Assets/Shield.png")
 		"Special":
-			match selectedMove["name"]:
-				"Summon":
-					emit_signal("summon_attempt", target)
-		"Elemental":
-			pass # This can occur in this function but with slightly different calculations
+			if selectedMove["name"] == "Summon":
+				emit_signal("summon_attempt", target)
 
 func statChecker(effects, effectName) -> bool:
 	for effect in effects:
@@ -74,36 +121,63 @@ func statChecker(effects, effectName) -> bool:
 	return false
 
 # LETS GO GAMBLING!!!
-func critDamageCalculator() -> float:
+func critDamageCalculator() -> bool:
 	var crit
 	crit = RNG.randi_range(1, 24)
 	if crit == 2:
 		print("Critical hit!")
-		return 1.5
+		return true
 	else:
-		return 1.0
+		return false
 
 # LETS GO GAMBLING V2~
-func dodgedCalculator() -> int:
+func dodgedCalculator() -> bool:
 	var maxRoll = 12 if combatMode == "Light" else 8
 	var missValue = RNG.randi_range(1, maxRoll)
 	var miss = (missValue == maxRoll)
 	combatMode = ""
 	if miss:
-		BattleTextAnimation.transition("dodged_animation")
-		return 0
-	return 1
+		return true
+	return false
+
+# LETS GO GABLING V3~
+func elementalEffectCalculator() -> int:
+	var chanceofGettingElement = RNG.randi_range(1, 100)
+	var chosenElementIndex = RNG.randi_range(0, 2)
+	if chanceofGettingElement <= 40: # 40 percent chance of proccing an effect
+		return chosenElementIndex
+	else:
+		return 100 # Need a value that's greater than the amount of effects that will be in the game
 
 func heavyLightBonus():
 	if currentMode == "Heavy":
-		return 1.10
+		return true
 	else:
-		return 1
+		return false
 
 func updateEffects(target):
 	var effects = getStatusEffects(target)
+	var stats
+	if str(target) == "Player":
+		stats = Global.DEFAULTPLAYERSTATS
+	elif str(target) == "Noob":
+		stats = Global.DEFAULTNPCSTATS
+	else:
+		stats = target.baseStats
 	
 	for effect in effects.duplicate(): # Duplicated to actually remove the few that are needed
+		match effect["name"]:
+			"Burn":
+				var burnDmg = 0.05 * stats["HP"]
+				stats["HP"] -= burnDmg
+				emit_signal("arrive_at_poison_burn_enemy", target, burnDmg, "burned")
+			"Poison":
+				var poisonDmg = 0.08 * stats["HP"]
+				stats["HP"] -= poisonDmg
+				emit_signal("arrive_at_poison_burn_enemy", target, poisonDmg, "poisoned")
+			"Paralysis":
+				emit_signal("arrive_at_paralyzed_enemy", target)
+		
 		effect["turnPower"] -= 1
 		if effect["turnPower"] <= 0:
 			effects.erase(effect)
@@ -138,12 +212,12 @@ func turnDecider(enemyList):
 	var turnOrder = []
 	
 	# Appending speed for the Player + NPC
-	turnOrder.append({"speed": Global.playerSpeed, "actor": "Player"})
-	turnOrder.append({"speed": EnemyIndex.enemies["Noob"].speed, "actor": "Noob"})
+	turnOrder.append({"speed": Global.playerCurrentStats["Speed"], "actor": "Player"})
+	turnOrder.append({"speed": Global.npcCurrentStats["Speed"], "actor": "Noob"})
 	
 	# Appending speed for each enemy
 	for enemy in enemyList:
-		turnOrder.append({"speed": enemy.enemyData.speed, "actor": enemy})
+		turnOrder.append({"speed": enemy.currentStats["Speed"], "actor": enemy})
 	
 	# Use sort_custom to organize which terms are the slowest
 	turnOrder.sort_custom(sortBySpeed)
@@ -157,7 +231,6 @@ func turnDecider(enemyList):
 func turnCycle():
 	if currentTurnIndex >= speedList.size():
 		currentTurnIndex = 0 # Effectively starts a new round
-		print(currentTurnIndex)
 		emit_signal("turn_cycle_complete")
 	
 	var currentTurn = speedList[currentTurnIndex]["actor"]
@@ -173,7 +246,6 @@ func turnCycle():
 	currentTurnIndex += 1
 
 func noobTurnCalculator(RandomNum, target):
-	RandomNum = 75
 	var noob = EnemyIndex.enemies["Noob"]
 	var wepPower = Global.npcWeapon.atkPwr if Global.npcWeapon != null else 0
 	# Establishes chances for moves
