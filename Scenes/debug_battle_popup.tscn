@@ -1,10 +1,11 @@
 [gd_scene load_steps=4 format=3 uid="uid://coipg8ac0efxl"]
 
-[ext_resource type="Script" uid="uid://bxmamj3l5jsbt" path="res://debug_battle_popup.gd" id="1_n6oba"]
-[ext_resource type="Script" uid="uid://ccukj3d00hhg3" path="res://weapon_popup.gd" id="2_vs7vo"]
+[ext_resource type="Script" uid="uid://bxmamj3l5jsbt" path="res://Scripts/debug_battle_popup.gd" id="1_n6oba"]
+[ext_resource type="Script" uid="uid://ccukj3d00hhg3" path="res://Scripts/weapon_popup.gd" id="2_vs7vo"]
 [ext_resource type="Script" uid="uid://bl8kgs5aiymi4" path="res://Scripts/item_popup.gd" id="3_vs7vo"]
 
 [node name="debug_battle_popup" type="Control"]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

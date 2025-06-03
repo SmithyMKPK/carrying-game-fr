@@ -20,6 +20,7 @@ const DEFAULTNPCSTATS = {
 var npcCurrentStats = DEFAULTNPCSTATS.duplicate()
 var npcLevel = 1
 var npcXP = 0
+var investmentPoints = 0
 var npcWeapon
 var npcStatusEffects = []
 

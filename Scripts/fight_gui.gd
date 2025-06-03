@@ -1,12 +1,12 @@
 extends Control
-signal attack_mode_selected(type)
+signal turn_on_enemy_buttons(type)
 signal attack_phase_cancelled()
 
 func _on_light_attack_button_pressed():
 	$"Light Attack Button".visible = false
 	$"Heavy Attack Button".visible = false
 	$"Attack Label".text = "Which enemy are you targeting?"
-	emit_signal("attack_mode_selected", "light")
+	emit_signal("turn_on_enemy_buttons", "light")
 	await BattleManager.enemy_targeted
 	
 	$"Attack Label".visible = false
@@ -18,7 +18,7 @@ func _on_heavy_attack_button_pressed():
 	$"Light Attack Button".visible = false
 	$"Heavy Attack Button".visible = false
 	$"Attack Label".text = "Which enemy are you targeting?"
-	emit_signal("attack_mode_selected", "heavy")
+	emit_signal("turn_on_enemy_buttons", "heavy")
 	await BattleManager.enemy_targeted
 	
 	$"Attack Label".visible = false
@@ -53,4 +53,5 @@ func _on_attack_back_button_pressed():
 func _process(_delta):
 	if Input.is_action_just_pressed("Select") && $"Fight Bar/Fight Dot/AnimationPlayer".current_animation == "Sliding Bar":
 		$"Fight Bar/Fight Dot/AnimationPlayer".pause()
+		await get_tree().create_timer(0.5).timeout
 		BattleManager.meleedamageCalculator($"Fight Bar/Fight Dot/AnimationPlayer".current_animation_position)

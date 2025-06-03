@@ -13,7 +13,6 @@ var statusEffects = []
 
 signal finished_applying_stats()
 signal error_in_attack(type)
-signal chosen_attack(attack)
 
 func configure(enemyName):
 	var data = EnemyIndex.getEnemyData(enemyName)
@@ -44,24 +43,21 @@ func updateEnemyProgressBar(damage):
 func chooseAttack():
 	var randomAttackIndex = randi_range(0, self.enemyData.moves.size() - 1)
 	if self.enemyData.moves[randomAttackIndex].type == "Defense" or self.enemyData.moves[randomAttackIndex].type == "Special":
-		emit_signal("chosen_attack", self.enemyData.moves[randomAttackIndex], self.enemyNameLabel.text)
-		await get_tree().create_timer(1).timeout
-		BattleManager.npcMoveCalculator(self.enemyData.moves[randomAttackIndex], self.enemyData.atkScaling, self)
+		BattleManager.npcMoveCalculator(self.enemyData.moves[randomAttackIndex], self.enemyData.atkScaling, self, self.enemyNameLabel.text)
 	else:
-		emit_signal("chosen_attack", self.enemyData.moves[randomAttackIndex], self.enemyNameLabel.text)
-		await get_tree().create_timer(1).timeout
-		BattleManager.npcMoveCalculator(self.enemyData.moves[randomAttackIndex], self.enemyData.atkScaling, chooseTarget())
+		BattleManager.npcMoveCalculator(self.enemyData.moves[randomAttackIndex], self.enemyData.atkScaling, chooseTarget(), self.enemyNameLabel.text)
 
 func chooseTarget():
 	var target = randi_range(0, 1)
 	return "Player" if target == 0 else "Noob"
-
 
 func applyStatusEffect(effectName, turnPower, icon):
 	# Checks if the effect already exists
 	for effect in statusEffects:
 		if effect["name"] == effectName:
 			statusEffects.erase(effect)
+			emit_signal("error_in_attack", effectName)
+			return
 	
 	var newEffect = {
 	"name":  effectName,
@@ -69,18 +65,20 @@ func applyStatusEffect(effectName, turnPower, icon):
 	"icon": load(icon)
 	}
 	statusEffects.append(newEffect)
-	
+	updateStatusIcons()
 	match effectName:
 		"Burn":
-			currentStats["Speed"] * 1.1
+			currentStats["Speed"] *= 1.25
 		"Paralysis":
 			pass
 		"Poison":
 			pass
+		"Defense":
+			pass
 	
-	updateStatusIcons()
-	await get_tree().create_timer(3).timeout
-	emit_signal("finished_applying_stats")
+	if effectName == "Defense":
+		await get_tree().create_timer(3).timeout
+		emit_signal("finished_applying_stats")
 
 func updateStatusIcons():
 	var container = $"Enemy Sprite/Enemy Status Effects"
@@ -102,3 +100,6 @@ func removeStatusEffect(effectName):
 			match effectName:
 				"Burn":
 					currentStats["Speed"] = baseStats["Speed"]
+
+func dropItem():
+	

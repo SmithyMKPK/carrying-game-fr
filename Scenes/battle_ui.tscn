@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://dx1b2rjw58ruq"]
+[gd_scene load_steps=20 format=3 uid="uid://dx1b2rjw58ruq"]
 
 [ext_resource type="Theme" uid="uid://dlmd1ltpoedew" path="res://Assets/health_bar_theme.tres" id="1_4blpl"]
 [ext_resource type="Script" uid="uid://cv5qljuq3ajdb" path="res://Scripts/lvl_50_char_panel.gd" id="1_6sbxc"]
@@ -6,9 +6,11 @@
 [ext_resource type="Theme" uid="uid://cyuubgoyvl5kg" path="res://Assets/exp_bar_theme.tres" id="2_6sbxc"]
 [ext_resource type="Theme" uid="uid://duq4mc4ri8cgy" path="res://Assets/mp_bar_theme.tres" id="3_nm010"]
 [ext_resource type="Script" uid="uid://uhcyv1gnexer" path="res://Scripts/lvl_1_char_panel.gd" id="5_nm010"]
+[ext_resource type="Script" uid="uid://b1x3s8nw6t5pe" path="res://Scripts/magic_gui.gd" id="7_rvbdk"]
 [ext_resource type="Script" uid="uid://sbw3p76ngjwh" path="res://Scripts/fight_gui.gd" id="7_scq05"]
 [ext_resource type="Script" uid="uid://b3tmmc1ffmmtm" path="res://Scripts/item_gui.gd" id="8_d07u5"]
 [ext_resource type="Script" uid="uid://cywy64dbpcwin" path="res://Scripts/general_text_label.gd" id="9_6lbqc"]
+[ext_resource type="Script" uid="uid://b4jlu5hj6giux" path="res://Scripts/victory_ui.gd" id="11_lrvrl"]
 
 [sub_resource type="Animation" id="Animation_6lbqc"]
 length = 4.0
@@ -45,6 +47,161 @@ tracks/0/keys = {
 _data = {
 &"RESET": SubResource("Animation_6lbqc"),
 &"Sliding Bar": SubResource("Animation_d07u5")
+}
+
+[sub_resource type="Animation" id="Animation_a14xc"]
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(1152, 0), Vector2(880, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Victory Screen One Container:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Victory Screen Two Container:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(272, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Victory Screen Three Container:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(552, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Victory Screen Two Container:modulate")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_j228y"]
+resource_name = "animation_sliding_text"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(1152, 0), Vector2(880, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_lrvrl"]
+resource_name = "screen_one_shift_to_screen_two"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Victory Screen One Container:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Victory Screen Two Container:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(272, 0), Vector2(0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Victory Screen Three Container:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(552, 0), Vector2(272, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_i3p50"]
+resource_name = "screen_two_shift_to_screen_three"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Victory Screen Three Container:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(272, 0), Vector2(0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Victory Screen Two Container:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_i3p50"]
+_data = {
+&"RESET": SubResource("Animation_a14xc"),
+&"animation_sliding_text": SubResource("Animation_j228y"),
+&"screen_one_shift_to_screen_two": SubResource("Animation_lrvrl"),
+&"screen_two_shift_to_screen_three": SubResource("Animation_i3p50")
 }
 
 [node name="Battle UI" type="Control"]
@@ -252,6 +409,7 @@ visible = false
 anchors_preset = 0
 offset_right = 1024.0
 offset_bottom = 136.0
+script = ExtResource("7_rvbdk")
 
 [node name="Magic Label" type="Label" parent="Player Textbox/Magic GUI"]
 layout_mode = 0
@@ -262,6 +420,7 @@ offset_bottom = 34.0
 theme_override_font_sizes/font_size = 30
 text = "MAGIC"
 horizontal_alignment = 1
+uppercase = true
 
 [node name="Divine Healing Button" type="Button" parent="Player Textbox/Magic GUI"]
 layout_mode = 0
@@ -278,7 +437,7 @@ offset_left = 64.0
 offset_top = 88.0
 offset_right = 416.0
 offset_bottom = 128.0
-tooltip_text = "A precisely aimed blast of pure energy. Somehow misses half the time anyway. (20 MP)"
+tooltip_text = "A precisely aimed blast of pure energy. (20 MP)"
 text = "Judgement"
 
 [node name="Heaven\'s Wrath Button" type="Button" parent="Player Textbox/Magic GUI"]
@@ -287,7 +446,7 @@ offset_left = 608.0
 offset_top = 32.0
 offset_right = 960.0
 offset_bottom = 72.0
-tooltip_text = "Summon a wave of elemental force. It’s flashy, but the damage? Eh. (40–45 MP)"
+tooltip_text = "Summon a wave of divine force. (40–45 MP)"
 text = "Heaven's Wrath"
 
 [node name="Sacred Mana Spring Button" type="Button" parent="Player Textbox/Magic GUI"]
@@ -296,7 +455,7 @@ offset_left = 608.0
 offset_top = 88.0
 offset_right = 960.0
 offset_bottom = 128.0
-tooltip_text = "Summon a weird lookin spring of energy... that somehow only gives 10 MP... (25 MP)"
+tooltip_text = "Summon a mystical spring of energy that provides 20 MP per turn for 5 turns. (25 MP)"
 text = "Sacred Mana Spring"
 
 [node name="Magic Back Button" type="Button" parent="Player Textbox/Magic GUI"]
@@ -426,14 +585,206 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("9_6lbqc")
 
+[node name="Victory UI" type="Control" parent="."]
+visible = false
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+script = ExtResource("11_lrvrl")
+
+[node name="Victory Panel" type="Panel" parent="Victory UI"]
+layout_mode = 0
+offset_left = 1152.0
+offset_right = 1424.0
+offset_bottom = 648.0
+
+[node name="Victory Screen One Container" type="VBoxContainer" parent="Victory UI/Victory Panel"]
+layout_mode = 0
+offset_right = 272.0
+offset_bottom = 576.0
+
+[node name="Victory Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen One Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "VICTORY"
+horizontal_alignment = 1
+
+[node name="Enemies Defeated Counter Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen One Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Enemies Defeated:
+0"
+horizontal_alignment = 1
+
+[node name="Damage Dealt Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen One Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Damage Dealt:
+0"
+horizontal_alignment = 1
+
+[node name="Damage Taken Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen One Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Damage Taken:
+0"
+horizontal_alignment = 1
+
+[node name="XP Earned Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen One Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "XP Earned:
+0"
+horizontal_alignment = 1
+
+[node name="Victory Screen Two Container" type="VBoxContainer" parent="Victory UI/Victory Panel"]
+visible = false
+layout_mode = 0
+offset_left = 272.0
+offset_right = 545.0
+offset_bottom = 576.0
+
+[node name="Victory Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Two Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "VICTORY"
+horizontal_alignment = 1
+
+[node name="Levels Gained Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Two Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Levels Gained:
+Level"
+horizontal_alignment = 1
+
+[node name="Select A Stat Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Two Container"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "SELECT A STAT"
+horizontal_alignment = 1
+
+[node name="Investment Points Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Two Container"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "IP'S: 0"
+horizontal_alignment = 1
+
+[node name="Max HP Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Two Container"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Max HP"
+horizontal_alignment = 1
+
+[node name="Max HP Stat Bar Container" type="HBoxContainer" parent="Victory UI/Victory Panel/Victory Screen Two Container"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Decrease Max HP Button" type="Button" parent="Victory UI/Victory Panel/Victory Screen Two Container/Max HP Stat Bar Container"]
+layout_mode = 2
+text = "-"
+flat = true
+
+[node name="Base HP Bar" type="ProgressBar" parent="Victory UI/Victory Panel/Victory Screen Two Container/Max HP Stat Bar Container"]
+custom_minimum_size = Vector2(241, 25)
+layout_mode = 2
+theme = ExtResource("2_6sbxc")
+max_value = 10.0
+step = 1.0
+value = 5.0
+show_percentage = false
+
+[node name="Increase Max HP Button" type="Button" parent="Victory UI/Victory Panel/Victory Screen Two Container/Max HP Stat Bar Container"]
+layout_mode = 2
+text = "+"
+flat = true
+
+[node name="Max MP Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Two Container"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Max MP"
+horizontal_alignment = 1
+
+[node name="Max MP Stat Bar Container" type="HBoxContainer" parent="Victory UI/Victory Panel/Victory Screen Two Container"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Decrease Max MP Button" type="Button" parent="Victory UI/Victory Panel/Victory Screen Two Container/Max MP Stat Bar Container"]
+layout_mode = 2
+text = "-"
+flat = true
+
+[node name="Base MP Bar" type="ProgressBar" parent="Victory UI/Victory Panel/Victory Screen Two Container/Max MP Stat Bar Container"]
+custom_minimum_size = Vector2(241, 25)
+layout_mode = 2
+theme = ExtResource("2_6sbxc")
+max_value = 10.0
+step = 1.0
+value = 5.0
+show_percentage = false
+
+[node name="Increase Max MP Button" type="Button" parent="Victory UI/Victory Panel/Victory Screen Two Container/Max MP Stat Bar Container"]
+layout_mode = 2
+text = "+"
+flat = true
+
+[node name="Victory Screen Three Container" type="VBoxContainer" parent="Victory UI/Victory Panel"]
+visible = false
+layout_mode = 0
+offset_left = 552.0
+offset_right = 825.0
+offset_bottom = 576.0
+
+[node name="Victory Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Three Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "VICTORY"
+horizontal_alignment = 1
+
+[node name="Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Three Container"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "ITEMS RECIEVED:"
+horizontal_alignment = 1
+
+[node name="Next Button" type="Button" parent="Victory UI/Victory Panel"]
+visible = false
+layout_mode = 0
+offset_top = 576.0
+offset_right = 272.0
+offset_bottom = 647.0
+text = "Next"
+
+[node name="Victory UI Animation Player" type="AnimationPlayer" parent="Victory UI"]
+root_node = NodePath("../Victory Panel")
+libraries = {
+&"": SubResource("AnimationLibrary_i3p50")
+}
+
 [connection signal="pressed" from="Player Textbox/Main Menu GUI/Fight Button" to="Player Textbox/Main Menu GUI" method="_on_fight_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Main Menu GUI/Items Button" to="Player Textbox/Main Menu GUI" method="_on_items_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Main Menu GUI/Run Button" to="Player Textbox/Main Menu GUI" method="_on_run_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Main Menu GUI/Magic Button" to="Player Textbox/Main Menu GUI" method="_on_magic_button_pressed"]
-[connection signal="pressed" from="Player Textbox/Magic GUI/Magic Back Button" to="Player Textbox/Main Menu GUI" method="_on_magic_back_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Magic GUI/Divine Healing Button" to="Player Textbox/Magic GUI" method="_on_divine_healing_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Magic GUI/Judegement Button" to="Player Textbox/Magic GUI" method="_on_judegement_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Magic GUI/Heaven\'s Wrath Button" to="Player Textbox/Magic GUI" method="_on_heavens_wrath_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Magic GUI/Sacred Mana Spring Button" to="Player Textbox/Magic GUI" method="_on_sacred_mana_spring_button_pressed"]
+[connection signal="pressed" from="Player Textbox/Magic GUI/Magic Back Button" to="Player Textbox/Magic GUI" method="_on_magic_back_button_pressed"]
 [connection signal="animation_finished" from="Player Textbox/Fight GUI/Fight Bar/Fight Dot/AnimationPlayer" to="Player Textbox/Fight GUI" method="_on_animation_player_animation_finished"]
 [connection signal="pressed" from="Player Textbox/Fight GUI/Light Attack Button" to="Player Textbox/Fight GUI" method="_on_light_attack_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Fight GUI/Heavy Attack Button" to="Player Textbox/Fight GUI" method="_on_heavy_attack_button_pressed"]
 [connection signal="pressed" from="Player Textbox/Fight GUI/Attack Back Button" to="Player Textbox/Fight GUI" method="_on_attack_back_button_pressed"]
 [connection signal="visibility_changed" from="Player Textbox/Item GUI" to="Player Textbox/Item GUI" method="_on_visibility_changed"]
 [connection signal="pressed" from="Player Textbox/Item GUI/Item Back Button" to="Player Textbox/Item GUI" method="_on_item_back_button_pressed"]
+[connection signal="visibility_changed" from="Victory UI" to="Victory UI" method="_on_visibility_changed"]
+[connection signal="pressed" from="Victory UI/Victory Panel/Victory Screen Two Container/Max HP Stat Bar Container/Decrease Max HP Button" to="Victory UI" method="_on_decrease_max_hp_button_pressed"]
+[connection signal="pressed" from="Victory UI/Victory Panel/Victory Screen Two Container/Max HP Stat Bar Container/Increase Max HP Button" to="Victory UI" method="_on_increase_max_hp_button_pressed"]
+[connection signal="pressed" from="Victory UI/Victory Panel/Victory Screen Two Container/Max MP Stat Bar Container/Decrease Max MP Button" to="Victory UI" method="_on_decrease_max_mp_button_pressed"]
+[connection signal="pressed" from="Victory UI/Victory Panel/Victory Screen Two Container/Max MP Stat Bar Container/Increase Max MP Button" to="Victory UI" method="_on_increase_max_mp_button_pressed"]
+[connection signal="pressed" from="Victory UI/Victory Panel/Next Button" to="Victory UI" method="_on_next_button_pressed"]
+[connection signal="animation_finished" from="Victory UI/Victory UI Animation Player" to="Victory UI" method="_on_victory_ui_animation_player_animation_finished"]

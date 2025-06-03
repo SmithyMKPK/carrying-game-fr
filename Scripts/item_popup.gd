@@ -17,5 +17,6 @@ func _on_item_popup_pressed():
 
 func _on_button_pressed(buttonName):
 	Global.inventory.append(ItemIndex.items[buttonName])
-	print("Successfully added " + str(ItemIndex.items[buttonName]) + " to inventory.")
 	self.visible = false
+	$"../..".visible = false
+	print("Successfully added " + str(ItemIndex.items[buttonName]) + " to inventory.")

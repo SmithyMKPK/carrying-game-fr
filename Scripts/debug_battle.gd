@@ -4,12 +4,15 @@ extends Node2D
 @onready var mainMenuGUI = $"Battle UI/Player Textbox/Main Menu GUI"
 @onready var fightUI = $"Battle UI/Player Textbox/Fight GUI"
 @onready var itemUI = $"Battle UI/Player Textbox/Item GUI"
+@onready var magicUI = $"Battle UI/Player Textbox/Magic GUI"
 @onready var weaponPopup = $"debug_battle_popup/Popup/Weapon Popup"
 @onready var itemPopup = $"debug_battle_popup/Popup/Item Popup"
 
 var enemyList = []
 var enemyScene = preload("res://Scenes/enemy_scene.tscn")
 var RNG = RandomNumberGenerator.new()
+var enemiesKilled = 0
+var xpEarned = 0
 
 func _ready():
 	BattleManager.connect("turn_cycle_complete", Callable(self, "_on_turn_cycle_complete"))
@@ -17,14 +20,17 @@ func _ready():
 	BattleManager.connect("turn_declared", Callable(self, "_on_turn_declared"))
 	BattleManager.connect("summon_attempt", Callable(self, "_on_summon_attempt"))
 	BattleManager.connect("apply_noob_or_player_stat_effect", Callable(self, "_on_apply_noob_or_player_stat_effect"))
-	BattleManager.connect("noob_select_move", Callable(self, "_on_noob_select_move"))
 	BattleManager.connect("remove_noob_or_player_stat_effect", Callable(self, "_on_remove_noob_or_player_stat_effect"))
 	BattleManager.connect("attack_dodged", Callable(self, "_on_attack_dodged"))
-	BattleManager.connect("arrive_at_paralyzed_enemy", Callable(self, "_on_arrive_at_paralyzed_enemy"))
-	BattleManager.connect("arrive_at_poison_burn_enemy", Callable(self, "_on_arrive_at_poison_burn_enemy"))
-	fightUI.connect("attack_mode_selected", Callable(self, "_on_attack_mode_selected"))
+	BattleManager.connect("arrive_at_status_effected_enemy", Callable(self, "_on_arrive_at_status_effected_enemy"))
+	BattleManager.connect("finished_attack", Callable(self, "_on_finished_attack"))
+	BattleManager.connect("stat_healed", Callable(self, "_on_stat_healed"))
+	BattleManager.connect("mana_attack_failed", Callable(self, "_on_mana_attack_failed"))
+	fightUI.connect("turn_on_enemy_buttons", Callable(self, "_on_turn_on_enemy_buttons"))
 	fightUI.connect("attack_phase_cancelled", Callable(self, "_on_attack_phase_cancelled"))
 	itemUI.connect("item_used_on_target", Callable(self, "_on_item_used"))
+	magicUI.connect("start_magic_attack", Callable(self,"_on_start_magic_attack"))
+	magicUI.connect("turn_on_enemy_buttons", Callable(self, "_on_turn_on_enemy_buttons"))
 	
 	# LETS GET THIS BATTLE STARTED!!!!!!!!!
 	BattleManager.turnDecider(enemyList)
@@ -38,11 +44,11 @@ func _on_summon_enemy_button_pressed():
 		enemyList.append(enemy)
 		enemy.connect("finished_applying_stats", Callable(self, "_on_finished_applying_stats"))
 		enemy.connect("error_in_attack", Callable(self, "_on_error_in_attack"))
-		enemy.connect("chosen_attack", Callable(self, "_on_chosen_attack"))
 		BattleManager.turnDecider(enemyList)
 
-func _on_attack_mode_selected(mode):
-	BattleManager.currentMode = mode
+func _on_turn_on_enemy_buttons(mode):
+	if mode != null:
+		BattleManager.currentMode = mode
 	if enemyContainer.get_child_count() > 0:
 		for enemy in enemyContainer.get_children():
 			enemy.activateTargetingMode()
@@ -57,27 +63,45 @@ func _on_attack_phase_cancelled():
 		print("No enemies on the field!")
 
 func _on_damage_finished(target, damage):
+	var targetIndex = 0
+	print(target)
 	match target:
 		"Player":
+			await $"Battle UI/General Text Label".move_dialogue_finished
 			$"Battle UI/Lvl50Char Panel".updateHPBar(damage)
 			$"Battle UI/General Text Label".setText("Damage", damage, "Player", null)
 			await get_tree().create_timer(3).timeout
-			BattleManager.turnCycle()
 		"Noob":
+			await $"Battle UI/General Text Label".move_dialogue_finished
 			$"Battle UI/Lvl1Char Panel".updateHPBar(damage)
 			$"Battle UI/General Text Label".setText("Damage", damage, "Noob", null)
 			await get_tree().create_timer(3).timeout
-			BattleManager.turnCycle()
 		_:
-			for enemy in enemyContainer.get_children():
-				if enemy == target:
-					enemy.updateEnemyProgressBar(damage)
+			if is_instance_valid(target):
+				for enemy in enemyContainer.get_children():
+					if enemy == target:
+						await $"Battle UI/General Text Label".move_dialogue_finished
+						enemy.updateEnemyProgressBar(damage)
+						enemy.damageDealtLabel.visible = true
+						enemy.damageDealtLabel.text = str(damage)
+						await get_tree().create_timer(3).timeout
+						$"Battle UI/Player Textbox/Fight GUI/Fight Bar/Fight Dot/AnimationPlayer".stop()
+						enemy.damageDealtLabel.visible = false
+						if enemy.progressBar.value <= 0:
+							clearDeadEnemy(target)
+			else:
+				await $"Battle UI/General Text Label".move_dialogue_finished
+				$"Battle UI/Player Textbox/Fight GUI/Fight Bar/Fight Dot/AnimationPlayer".stop()
+				for enemy in target:
+					enemy.updateEnemyProgressBar(damage[targetIndex])
 					enemy.damageDealtLabel.visible = true
-					enemy.damageDealtLabel.text = str(damage)
+					enemy.damageDealtLabel.text = str(damage[targetIndex])
 					await get_tree().create_timer(3).timeout
-					$"Battle UI/Player Textbox/Fight GUI/Fight Bar/Fight Dot/AnimationPlayer".stop()
+					if enemy.progressBar.value <= 0:
+						clearDeadEnemy(enemy)
 					enemy.damageDealtLabel.visible = false
-					BattleManager.turnCycle()
+					targetIndex += 1
+	BattleManager.turnCycle()
 
 func _on_set_player_weapon_button_pressed():
 	$debug_battle_popup.visible = true
@@ -91,28 +115,25 @@ func _on_give_item_button_pressed():
 	$debug_battle_popup.visible = true
 	itemPopup._on_item_popup_pressed()
 
-func _on_item_used(target, itemInfo):
-	if itemInfo.turnPower > 0:
-		BattleManager.applyItemEffect(itemInfo, target)
-		itemUI.showStatusEffect(itemInfo)
-	else:
-		var result = BattleManager.applyItemEffect(itemInfo, target)
-
 func _on_turn_declared(person):
+	var skip = BattleManager.updateEffects(person)
 	if person is Control:
 		mainMenuGUI.playerTurnChecker(false)
-		BattleManager.updateEffects(person)
+		if skip:
+			return
 		print("ENEMY TURN")
 		person.chooseAttack()
 	elif person == "Player":
 		mainMenuGUI.playerTurnChecker(true)
-		BattleManager.updateEffects(person)
+		if skip:
+			return
 		print("PLAYER TURN")
 	elif person == "Noob":
 		mainMenuGUI.playerTurnChecker(false)
+		if skip:
+			return
 		print("NOOB TURN")
-		BattleManager.updateEffects(person)
-		BattleManager.noobTurnCalculator(50, noobSelectEnemy())
+		BattleManager.noobTurnCalculator(randi_range(1, 100), noobSelectEnemy())
 	else:
 		print("Unknown turn holder: ", person)
 
@@ -124,7 +145,6 @@ func _on_summon_attempt(target):
 		enemy.configure(enemyName.text)
 		enemy.connect("finished_applying_stats", Callable(self, "_on_finished_applying_stats"))
 		enemy.connect("error_in_attack", Callable(self, "_on_error_in_attack"))
-		enemy.connect("chosen_attack", Callable(self, "_on_chosen_attack"))
 		enemyList.append(enemy)
 		await get_tree().create_timer(3).timeout
 		BattleManager.turnCycle()
@@ -154,6 +174,28 @@ func noobSelectEnemy():
 	return selectedEnemy
 
 func _on_apply_noob_or_player_stat_effect(noobPlayer, effect, turnPower, icon):
+	var statusEffects = {}
+	statusEffects = {"Noob": Global.npcStatusEffects, "Player": Global.playerStatusEffects}
+	
+	# Checks if the effect already exists
+	if noobPlayer != "Both":
+		for effectName in statusEffects[noobPlayer]:
+			if effectName["name"] == effect:
+				statusEffects.erase(effectName)
+				_on_error_in_attack(effectName)
+				return
+	else:
+		for effectName in statusEffects["Noob"]:
+			if effectName["name"] == effect:
+				statusEffects.erase(effectName)
+				_on_error_in_attack(effectName)
+				return
+		for effectName in statusEffects["Player"]:
+			if effectName["name"] == effect:
+				statusEffects.erase(effectName)
+				_on_error_in_attack(effectName)
+				return
+	
 	var newEffect = {
 	"name":  effect,
 	"turnPower": turnPower,
@@ -161,11 +203,20 @@ func _on_apply_noob_or_player_stat_effect(noobPlayer, effect, turnPower, icon):
 	}
 	if noobPlayer == "Noob":
 		Global.npcStatusEffects.append(newEffect)
+		await $"Battle UI/General Text Label".move_dialogue_finished
 		updatePlayerNoobStatusIcons("Noob")
+		await get_tree().create_timer(3).timeout
 	elif noobPlayer == "Player":
 		Global.playerStatusEffects.append(newEffect)
+		await $"Battle UI/General Text Label".move_dialogue_finished
 		updatePlayerNoobStatusIcons("Player")
-	await get_tree().create_timer(3).timeout
+		await get_tree().create_timer(3).timeout
+	else:
+		Global.playerStatusEffects.append(newEffect)
+		Global.npcStatusEffects.append(newEffect)
+		updatePlayerNoobStatusIcons("Player")
+		updatePlayerNoobStatusIcons("Noob")
+		await get_tree().create_timer(3).timeout
 	BattleManager.turnCycle()
 
 func updatePlayerNoobStatusIcons(noobPlayer):
@@ -182,10 +233,6 @@ func updatePlayerNoobStatusIcons(noobPlayer):
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		container.add_child(icon)
 
-
-func _on_noob_select_move(attack):
-	$"Battle UI/General Text Label".setText("Announce Attack", null, "Noob", attack["name"])
-
 func _on_remove_noob_or_player_stat_effect(playerNoob, effect):
 	if playerNoob == "Player":
 		if $"Battle UI/Player Status Effects".has_node(effect):
@@ -194,21 +241,152 @@ func _on_remove_noob_or_player_stat_effect(playerNoob, effect):
 		if $"Battle UI/Noob Status Effects".has_node(effect):
 			$"Battle UI/Noob Status Effects".get_node(effect).queue_free()
 
-func _on_attack_dodged():
+func _on_attack_dodged(target):
+	var targetName = target
+	if str(target) != "Player" and str(target) != "Noob":
+		targetName = target.enemyNameLabel.text
+	mainMenuGUI.playerTurnChecker(false)
+	$"Battle UI/General Text Label".setText("Dodge Announcement", null, targetName, null)
+	$"Battle UI/Player Textbox/Fight GUI/Fight Bar/Fight Dot/AnimationPlayer".stop()
 	await get_tree().create_timer(3).timeout
 	BattleManager.turnCycle()
 
-func _on_arrive_at_paralyzed_enemy(target):
-	$"Battle UI/General Text Label".setText("Paralysis Announcement", null, target, null)
-	await get_tree().create_timer(3).timeout
-	BattleManager.turnCycle()
+func _on_arrive_at_status_effected_enemy(target, damage, effect):
+	match effect:
+		"paralyzed":
+			if str(target) != "Player":
+				$"Battle UI/General Text Label".setText("Paralysis Announcement", null, target.enemyNameLabel.text if str(target) != "Noob" else "Noob", null)
+				await get_tree().create_timer(3).timeout
+				BattleManager.turnCycle()
+			else:
+				mainMenuGUI.playerTurnChecker(false)
+				$"Battle UI/General Text Label".setText("Paralysis Announcement", null, "You", null)
+				await get_tree().create_timer(3).timeout
+				BattleManager.turnCycle()
+		"burned", "poisoned":
+			if str(target) == "Noob":
+				Global.npcCurrentStats["HP"] -= damage
+				$"Battle UI/Lvl1Char Panel".updateHPBar(damage)
+			elif str(target) == "Player":
+				Global.playerCurrentStats["HP"] -= damage
+				$"Battle UI/Lvl50Char Panel".updateHPBar(damage)
+			else:
+				target.currentStats["HP"] -= damage
+				target.updateEnemyProgressBar(damage)
+				$"Battle UI/General Text Label".setText("Burn / Poison Announcement", damage, target, effect)
+		"HP UP", "MP UP":
+			if str(target) == "Noob":
+				Global.npcCurrentStats["HP" if effect == "HP UP" else "MP"] += damage
+				if Global.npcCurrentStats["HP" if effect == "HP UP" else "MP"] > Global.DEFAULTNPCSTATS["HP" if effect == "HP UP" else "MP"]:
+					Global.npcCurrentStats["HP" if effect == "HP UP" else "MP"] = Global.DEFAULTNPCSTATS["HP" if effect == "HP UP" else "MP"]
+				if effect == "HP UP":
+					$"Battle UI/Lvl1Char Panel".updateHPBar(damage * -1)
+				else:
+					$"Battle UI/Lvl1Char Panel".updateManaBar(damage * -1)
+			elif str(target) == "Player":
+				print(Global.playerCurrentStats["MP"])
+				Global.playerCurrentStats["HP" if effect == "HP UP" else "MP"] += damage
+				print(Global.playerCurrentStats["MP"])
+				if Global.playerCurrentStats["HP" if effect == "HP UP" else "MP"] > Global.DEFAULTPLAYERSTATS["HP" if effect == "HP UP" else "MP"]:
+					Global.playerCurrentStats["HP" if effect == "HP UP" else "MP"] = Global.DEFAULTPLAYERSTATS["HP" if effect == "HP UP" else "MP"]
+				$"Battle UI/Lvl50Char Panel".updateHPBar(damage * - 1)
+				if effect == "HP UP":
+					$"Battle UI/Lvl50Char Panel".updateHPBar(damage * -1)
+				else:
+					$"Battle UI/Lvl50Char Panel".updateManaBar(damage * -1)
+			else:
+				target.currentStats["HP" if effect == "HP UP" else "MP"] += damage
+				if target.currentStats["HP" if effect == "HP UP" else "MP"] > target.baseStats["HP" if effect == "HP UP" else "MP"]:
+					target.currentStats["HP" if effect == "HP UP" else "MP"] = target.baseStats["HP" if effect == "HP UP" else "MP"]
+				target.updateEnemyProgressBar(damage)
 
-func _on_arrive_at_poison_burn_enemy(target, damage, burnPoison):
-	if str(target) == "Noob":
-		$"Battle UI/Lvl1Char Panel".updateHPBar(damage)
-	elif str(target) == "Player":
-		$"Battle UI/Lvl50Char Panel".updateHPBar(damage)
+func _on_debug_battle_popup_visibility_changed():
+	var isVisible = $"debug_battle_popup".visible
+	for child in $"Button Container".get_children():
+		if child is Button:
+			child.disabled = isVisible
+
+func _on_item_used(target, itemInfo):
+	var stats = Global.playerCurrentStats if target == "Player" else Global.npcCurrentStats
+	var baseStats = Global.DEFAULTPLAYERSTATS if target == "Player" else Global.DEFAULTNPCSTATS
+	var itemType = itemInfo.type
+	var turnPower = itemInfo.turnPower
+	var itemPower = itemInfo.itemPower
+	
+	if itemType == "HP":
+		stats["HP"] += itemPower
+		if stats["HP"] > baseStats["HP"]:
+			stats["HP"] = baseStats["HP"] 
 	else:
-		target.updateEnemyProgressBar(damage)
-	await get_tree().create_timer(1).timeout
-	$"Battle UI/General Text Label".setText("Burn / Poison Announcement", damage, target, burnPoison)
+		stats["MP"] += itemPower
+		if stats["MP"] > baseStats["MP"]:
+			stats["MP"] = baseStats["MP"]
+	
+	if turnPower > 0:
+		_on_apply_noob_or_player_stat_effect(target, "MP UP" if itemType == "MP" else "HP UP", turnPower, "res://Assets/HP Up Icon.png" if itemType == "HP" else "res://Assets/MP UP Icon.png")
+		return
+	mainMenuGUI.playerTurnChecker(false)
+	$"Battle UI/General Text Label".setText("Heal Announcement", itemPower, target, itemType)
+	_on_stat_healed(target, itemPower * -1, "Mana")
+	await get_tree().create_timer(3).timeout
+	BattleManager.turnCycle()
+
+func _on_finished_attack(attackName, fighterName):
+	mainMenuGUI.playerTurnChecker(false)
+	$"Battle UI/General Text Label".setText("Announce Attack", null, fighterName, attackName)
+
+func _on_stat_healed(noobPlayerTarget, value, manaHP):
+	var mpBar = $"Battle UI/Lvl1Char Panel" if str(noobPlayerTarget) == "Noob" else $"Battle UI/Lvl50Char Panel"
+	if manaHP == "Mana":
+		mpBar.updateManaBar(value)
+		return
+	if manaHP == "HP":
+		match noobPlayerTarget:
+			"Player", "Noob":
+				$"Battle UI/Lvl1Char Panel".updateHPBar(Global.DEFAULTNPCSTATS["HP"] * -1) # -1 is used in both because updateHPBar is defaulted to subtract
+				$"Battle UI/Lvl50Char Panel".updateHPBar(Global.DEFAULTPLAYERSTATS["HP"] * -1)
+	await get_tree().create_timer(3).timeout
+	BattleManager.turnCycle()
+
+func _on_start_magic_attack(magicAttack):
+	match magicAttack:
+		"Divine Healing":
+			if BattleManager.manaCalculator("Player", randi_range(30, 35)) == true:
+				mainMenuGUI.playerTurnChecker(false)
+				$"Battle UI/General Text Label".setText("Announce Attack", null, "Player", magicAttack)
+				await $"Battle UI/General Text Label".move_dialogue_finished
+				BattleManager.healParty("Player")
+			else:
+				return
+		"Judgement":
+			if BattleManager.manaCalculator("Player", 20) == true:
+				BattleManager.magicAttackDamageCalculator(magicAttack, null)
+			else:
+				return
+		"Heavens Wrath":
+			if BattleManager.manaCalculator("Player", randi_range(40, 45)) == true:
+				BattleManager.magicAttackDamageCalculator(magicAttack, enemyList)
+			else:
+				return
+		"Sacred Mana Spring":
+			if BattleManager.manaCalculator("Player", 25) == true:
+				$"Battle UI/General Text Label".setText("Announce Attack", null, "Player", "Sacred Mana Spring")
+				mainMenuGUI.playerTurnChecker(false)
+				await $"Battle UI/General Text Label".move_dialogue_finished
+				_on_apply_noob_or_player_stat_effect("Both", "MP UP", 5, "res://Assets/MP UP Icon.png")
+
+func _on_mana_attack_failed():
+	$"Battle UI/General Text Label".setText("Failed", null, null, "not enough Mana!")
+
+func clearDeadEnemy(enemy):
+	enemyList.erase(enemy)
+	enemiesKilled += 1
+	xpEarned += enemy.enemyData.xp
+	enemy.queue_free()
+	BattleManager.turnDecider(enemyList)
+
+
+func _on_end_battle_button_pressed():
+	BattleManager.enemiesKilled = enemiesKilled
+	$"Battle UI/Victory UI".visible = true
+	Global.npcXP += xpEarned

@@ -6,17 +6,21 @@ var combatMode: String = ""
 var RNG = RandomNumberGenerator.new()
 var speedList = []
 var currentTurnIndex = 0
+var enemiesKilled = 0
+var damageDealt = 0
+var damageTaken = 0
 signal enemy_targeted(enemy)
 signal damage_finished(target, damage)
 signal turn_declared(target)
 signal turn_cycle_complete()
 signal summon_attempt(target)
-signal noob_select_move(move)
 signal apply_noob_or_player_stat_effect(noobPlayer)
 signal remove_noob_or_player_stat_effect(noobPlayer, effect)
-signal arrive_at_paralyzed_enemy(target)
-signal arrive_at_poison_burn_enemy(target, damage, burnPoison)
-signal attack_dodged()
+signal arrive_at_status_effected_enemy(target, damage, effect)
+signal finished_attack(attackName, fighterName)
+signal attack_dodged(target)
+signal stat_healed(noobPlayerEnemy, value, manaHP)
+signal mana_attack_failed()
 
 # Keeps the targeted enemy to determine current status effects, damage resistences, etc
 func reportEnemyTargeted(enemy):
@@ -38,7 +42,7 @@ func meleedamageCalculator(time):
 	
 	if didDodge:
 		BattleTextAnimation.transition("dodged_animation")
-		emit_signal("attack_dodged")
+		emit_signal("attack_dodged", targetEnemy)
 		return
 	if targetEnemy.statusEffects.has("Defense"):
 		defenseMultiplier = 0.5
@@ -51,13 +55,16 @@ func meleedamageCalculator(time):
 	var timingMinigameResults = clamp(1.0 - (timingError / 2.0), 0.01, 1.0)
 	if weaponUsed != null:
 		damage = snappedf((weaponUsed.atkPwr * weaponScaling) * timingMinigameResults * critMultiplier * heavyMultiplier * defenseMultiplier * rngFactor, 0.01)
+		damageDealt = damage
+		emit_signal("finished_attack", "heavy attack" if isHeavy == true else "light attack", "Player")
 		emit_signal("damage_finished", targetEnemy, damage)
 	else:
+		emit_signal("finished_attack", "heavy attack" if isHeavy == true else "light attack", "Player")
 		emit_signal("damage_finished", targetEnemy, damage)
 		print("No weapon found")
 
 # For when the mobs + noob decide to play stabby stabby
-func npcMoveCalculator(selectedMove, atkScaling, target):
+func npcMoveCalculator(selectedMove, atkScaling, target, npcName):
 	var isCrit = critDamageCalculator()
 	var didDodge = dodgedCalculator()
 	var damage = 0.0
@@ -76,10 +83,14 @@ func npcMoveCalculator(selectedMove, atkScaling, target):
 	match selectedMove["type"]:
 		"Physical", "Elemental":
 			if didDodge:
+				emit_signal("attack_dodged", target)
 				BattleTextAnimation.transition("dodged_animation")
-				emit_signal("attack_dodged")
 				return
 			damage = snappedf((atkScaling * selectedMove["Damage"]) * critMultiplier * defenseMultiplier * rngFactor, 0.01)
+			if str(npcName) != "Noob":
+				damageTaken += damage
+			else:
+				damageDealt += damage
 			
 			if selectedMove["type"] == "Elemental":
 				var elements = ["Burn", "Paralysis", "Poison"]
@@ -89,14 +100,14 @@ func npcMoveCalculator(selectedMove, atkScaling, target):
 					"Poison": 5
 				}
 				var chosenElementIndex = elementalEffectCalculator()
-				if chosenElementIndex < elements.size():
+				if chosenElementIndex <= elements.size():
 					var chosenElement = elements[chosenElementIndex]
 					var spritePath = ""
 					match chosenElement:
 						"Burn":
 							spritePath = "res://Assets/Burn Sprite.png"
 						"Poison":
-							spritePath = "res://Assets/Poison Sprite.png"
+							spritePath = "res://Assets/Revamped Poison Sprite.png"
 						"Paralysis":
 							spritePath = "res://Assets/Paralysis Sprite.png"
 					var duration = durations[chosenElement]
@@ -104,15 +115,23 @@ func npcMoveCalculator(selectedMove, atkScaling, target):
 						emit_signal("apply_noob_or_player_stat_effect", target, chosenElement, duration, spritePath)
 					else:
 						target.applyStatusEffect(chosenElement, duration, spritePath)
+			emit_signal("finished_attack", selectedMove["name"], npcName)
 			emit_signal("damage_finished", target, damage)
 		"Defense":
 			if str(target) == "Noob":
+				emit_signal("finished_attack", selectedMove["name"], target)
 				emit_signal("apply_noob_or_player_stat_effect", target, "Defense", 2, "res://Assets/Shield.png")
 			else:
+				emit_signal("finished_attack", selectedMove["name"], target.enemyNameLabel.text)
 				target.applyStatusEffect("Defense", 2, "res://Assets/Shield.png")
 		"Special":
-			if selectedMove["name"] == "Summon":
-				emit_signal("summon_attempt", target)
+			match selectedMove["name"]:
+				"Summon":
+					emit_signal("finished_attack", selectedMove["name"], target.enemyNameLabel.text)
+					emit_signal("summon_attempt", target)
+				"Slash itself":
+					emit_signal("finished_attack", selectedMove["name"], npcName)
+					emit_signal("damage_finished", target, Global.DEFAULTNPCSTATS["HP"] * 0.1)
 
 func statChecker(effects, effectName) -> bool:
 	for effect in effects:
@@ -132,7 +151,7 @@ func critDamageCalculator() -> bool:
 
 # LETS GO GAMBLING V2~
 func dodgedCalculator() -> bool:
-	var maxRoll = 12 if combatMode == "Light" else 8
+	var maxRoll = 12 if combatMode == "Light" else 8 # Change back to 8 when done debugging 
 	var missValue = RNG.randi_range(1, maxRoll)
 	var miss = (missValue == maxRoll)
 	combatMode = ""
@@ -140,9 +159,9 @@ func dodgedCalculator() -> bool:
 		return true
 	return false
 
-# LETS GO GABLING V3~
+# LETS GO GAMBLING V3~
 func elementalEffectCalculator() -> int:
-	var chanceofGettingElement = RNG.randi_range(1, 100)
+	var chanceofGettingElement = RNG.randi_range(1, 100) # Change back to 100 when finished debugging
 	var chosenElementIndex = RNG.randi_range(0, 2)
 	if chanceofGettingElement <= 40: # 40 percent chance of proccing an effect
 		return chosenElementIndex
@@ -150,7 +169,7 @@ func elementalEffectCalculator() -> int:
 		return 100 # Need a value that's greater than the amount of effects that will be in the game
 
 func heavyLightBonus():
-	if currentMode == "Heavy":
+	if currentMode == "heavy":
 		return true
 	else:
 		return false
@@ -158,6 +177,7 @@ func heavyLightBonus():
 func updateEffects(target):
 	var effects = getStatusEffects(target)
 	var stats
+	var skipTurn = false
 	if str(target) == "Player":
 		stats = Global.DEFAULTPLAYERSTATS
 	elif str(target) == "Noob":
@@ -169,14 +189,19 @@ func updateEffects(target):
 		match effect["name"]:
 			"Burn":
 				var burnDmg = 0.05 * stats["HP"]
-				stats["HP"] -= burnDmg
-				emit_signal("arrive_at_poison_burn_enemy", target, burnDmg, "burned")
+				emit_signal("arrive_at_status_effected_enemy", target, burnDmg, "burned")
 			"Poison":
 				var poisonDmg = 0.08 * stats["HP"]
-				stats["HP"] -= poisonDmg
-				emit_signal("arrive_at_poison_burn_enemy", target, poisonDmg, "poisoned")
+				emit_signal("arrive_at_status_effected_enemy", target, poisonDmg, "poisoned")
 			"Paralysis":
-				emit_signal("arrive_at_paralyzed_enemy", target)
+				skipTurn = true
+				emit_signal("arrive_at_status_effected_enemy", target, null, "paralyzed")
+			"HP UP":
+				var healDmg = 0.2 * stats["HP"]
+				emit_signal("arrive_at_status_effected_enemy", target, healDmg, "HP UP")
+			"MP UP":
+				var healDmg = 0.2 * stats["MP"]
+				emit_signal("arrive_at_status_effected_enemy", target, healDmg, "MP UP")
 		
 		effect["turnPower"] -= 1
 		if effect["turnPower"] <= 0:
@@ -187,6 +212,7 @@ func updateEffects(target):
 				target.removeStatusEffect(effect["name"])
 	
 	updateStatusData(target, effects)
+	return skipTurn
 
 # Getter for stat effects
 func getStatusEffects(target):
@@ -221,18 +247,12 @@ func turnDecider(enemyList):
 	
 	# Use sort_custom to organize which terms are the slowest
 	turnOrder.sort_custom(sortBySpeed)
-	
-	print("CURRENT TURN ORDER:")
-	for entry in turnOrder:
-		print("Actor: ", entry["actor"], " Speed: ", entry["speed"])
-	
 	speedList = turnOrder
 
 func turnCycle():
-	if currentTurnIndex >= speedList.size():
+	if currentTurnIndex >= len(speedList):
 		currentTurnIndex = 0 # Effectively starts a new round
 		emit_signal("turn_cycle_complete")
-	
 	var currentTurn = speedList[currentTurnIndex]["actor"]
 	if currentTurn is Control:
 		emit_signal("turn_declared", currentTurn)
@@ -248,21 +268,78 @@ func turnCycle():
 func noobTurnCalculator(RandomNum, target):
 	var noob = EnemyIndex.enemies["Noob"]
 	var wepPower = Global.npcWeapon.atkPwr if Global.npcWeapon != null else 0
+	RandomNum = 55
+	
 	# Establishes chances for moves
 	if RandomNum >= 1 && RandomNum < 50:
-		npcMoveCalculator(noob.moves[0], wepPower, target) # noob.moves[0] = "Slash"
-		emit_signal("noob_select_move", noob.moves[0])
+		npcMoveCalculator(noob.moves[0], wepPower, target, "Noob") # noob.moves[0] = "Slash"
 	elif RandomNum >= 50 && RandomNum < 75:
-		npcMoveCalculator(noob.moves[1], wepPower, target) # noob.moves[1] = "Elemental Slash"
-		emit_signal("noob_select_move", noob.moves[1])
+		if manaCalculator("Noob", 10) == true:
+			npcMoveCalculator(noob.moves[1], wepPower, target, "Noob") # noob.moves[1] = "Elemental Slash"
+		else:
+			return
 	elif RandomNum >= 75 && RandomNum < 95:
-		npcMoveCalculator(noob.moves[2], null, "Noob") # noob.moves[2] = "Defend"
-		emit_signal("noob_select_move", noob.moves[2])
+		npcMoveCalculator(noob.moves[2], null, "Noob", "Noob") # noob.moves[2] = "Defend"
 	else:
-		npcMoveCalculator(noob.moves[3], null, "Noob") # noob.moves[3] = "Attack itself"
-		emit_signal("noob_select_move", noob.moves[3])
+		npcMoveCalculator(noob.moves[3], null, "Noob", "Noob") # noob.moves[3] = "Attack itself"
 
-# Post battle / enemy defeated function to be called/worked on WAY later
+func manaCalculator(noobPlayer, manaValue):
+	var stats = Global.npcCurrentStats if noobPlayer == "Noob" else Global.playerCurrentStats
+	stats["MP"] -= manaValue
+	if stats["MP"] >= 0:
+		emit_signal("stat_healed", noobPlayer, manaValue, "Mana") 
+		return true
+	stats["MP"] += manaValue
+	emit_signal("mana_attack_failed")
+	return false
+
+func healParty(target):
+	if target == "Player" || target == "Noob":
+		Global.playerCurrentStats["HP"] = Global.DEFAULTPLAYERSTATS["HP"]
+		Global.npcCurrentStats["HP"] = Global.DEFAULTNPCSTATS["HP"]
+		emit_signal("stat_healed", target, null, "HP") # Set to null because healParty heals one person of used by an enemy and everyone if used by the player.
+	else:
+		emit_signal("stat_healed", target, target.baseStats["HP"], "HP")
+
+func magicAttackDamageCalculator(magicAttack, enemyList):
+	var damage = 0.0
+	var isCrit = critDamageCalculator()
+	var didDodge = dodgedCalculator()
+	var defenseMultiplier
+	var critMultiplier = 1.5 if isCrit else 1.0
+	var rngFactor = RNG.randf_range(0.95, 1.05)
+	var enemyTargets = enemyList
+	var listofDamage = []
+	
+	if enemyTargets == null:
+		if didDodge:
+			BattleTextAnimation.transition("dodged_animation")
+			emit_signal("attack_dodged", targetEnemy)
+			return
+		if targetEnemy.statusEffects.has("Defense"):
+			defenseMultiplier = 0.5
+		else:
+			defenseMultiplier = 1.0
+	else: # Hardcoded solution for specific Heavens Wrath
+		for enemy in enemyTargets:
+			if enemy.statusEffects.has("Defense"):
+				defenseMultiplier = 0.5
+			else:
+				defenseMultiplier = 1.0
+			damage = snappedf(30 * critMultiplier * defenseMultiplier * RNG.randf_range(0.95, 1.05), 0.01)
+			damageDealt += damage
+			listofDamage.append(damage)
+		emit_signal("finished_attack", magicAttack, "Player")
+		emit_signal("damage_finished", enemyTargets, listofDamage) # Hard-code an all enemies solution
+		return 
+	match magicAttack:
+		"Judgement":
+			damage = snappedf(55 * critMultiplier * defenseMultiplier * rngFactor, 0.01)
+			damageDealt += damage
+			emit_signal("finished_attack", magicAttack, "Player")
+			emit_signal("damage_finished", targetEnemy, damage)
+
+# Post battle
 func neededXPCalculator(level):
-	var npcNeededXP = level * 100
+	var npcNeededXP = level * 150
 	return npcNeededXP

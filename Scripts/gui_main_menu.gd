@@ -27,8 +27,8 @@ func resetBattleUI():
 	$"../Item GUI/Item Label".visible = true
 	$"../Item GUI/Item Back Button".visible = true
 	$"../Item GUI/Button Container".visible = true
-	$"../Item GUI/You Button".visible = true
-	$"../Item GUI/Noob Button".visible = true
+	$"../Item GUI/You Button".visible = false
+	$"../Item GUI/Noob Button".visible = false
 
 func playerTurnChecker(isPlayerTurn):
 	self.visible = isPlayerTurn
@@ -65,10 +65,6 @@ func runResults(runValue):
 func _on_magic_button_pressed():
 	self.visible = false
 	$"../Magic GUI".visible = true
-
-func _on_magic_back_button_pressed():
-	$"../Magic GUI".visible = false
-	self.visible = true
 
 func _on_fight_button_pressed():
 	self.visible = false

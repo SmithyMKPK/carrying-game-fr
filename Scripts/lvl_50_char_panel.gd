@@ -8,3 +8,10 @@ func _ready():
 
 func updateHPBar(damage):
 	$"Lvl50Char HP Bar".value -= damage
+	if $"Lvl50Char HP Bar".value >= Global.DEFAULTPLAYERSTATS["HP"]:
+		$"Lvl50Char HP Bar".value = Global.DEFAULTPLAYERSTATS["HP"]
+
+func updateManaBar(damage):
+	$"Lvl50Char MP Bar".value -= damage
+	if $"Lvl50Char MP Bar".value >= Global.DEFAULTPLAYERSTATS["MP"]:
+		$"Lvl50Char MP Bar".value = Global.DEFAULTPLAYERSTATS["MP"]

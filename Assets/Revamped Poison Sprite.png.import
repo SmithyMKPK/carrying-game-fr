@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5l2lc7d6c2a2"
-path="res://.godot/imported/Poison Sprite.png-7be9501d5236ea5dec4ccaaaf8d0f039.ctex"
+uid="uid://b2j8pd0cxkiel"
+path="res://.godot/imported/Revamped Poison Sprite.png-fe3823a54b037f23716d3bbb527b4562.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Poison Sprite.png"
-dest_files=["res://.godot/imported/Poison Sprite.png-7be9501d5236ea5dec4ccaaaf8d0f039.ctex"]
+source_file="res://Assets/Revamped Poison Sprite.png"
+dest_files=["res://.godot/imported/Revamped Poison Sprite.png-fe3823a54b037f23716d3bbb527b4562.ctex"]
 
 [params]
 

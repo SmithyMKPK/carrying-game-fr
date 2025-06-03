@@ -32,13 +32,13 @@ func _on_visibility_changed():
 func _on_button_pressed(itemInfo, button):
 	var base = itemInfo.name + " replenishes " + str(itemInfo.itemPower) + (" HP" if itemInfo.type == "HP" else " MP")
 	if itemInfo.turnPower > 0:
-		itemLabel.text = base + " over " + str(itemInfo.turnPower) + " turns." + " (press again to use)"
+		itemLabel.text = base + ", then 20 percent of " + itemInfo.type + " for " + str(itemInfo.turnPower) + " turns. (press again to use)"
 	else:
-		itemLabel.text = base + "." + " (press again to use)"
+		itemLabel.text = base + ". (press again to use)"
 	
 	if button == lastPressedButton:
 		buttonContainer.visible = false
-		itemLabel.text = "Who would you like to use " + itemInfo.name + "on?"
+		itemLabel.text = "Who would you like to use " + itemInfo.name + " on?"
 		youButton.visible = true
 		noobButton.visible = true
 		youButton.connect("pressed", Callable(self, "_on_you_button_pressed").bind(itemInfo))
@@ -50,26 +50,7 @@ func _on_button_pressed(itemInfo, button):
 func _on_you_button_pressed(itemInfo):
 	emit_signal("item_used_on_target", "Player", itemInfo)
 func _on_noob_button_pressed(itemInfo):
-	emit_signal("item_used_on_target", "Player", itemInfo)
-
-func showStatusEffect(target, itemInfo):
-	var textureRect = TextureRect.new()
-	var texture
-	match itemInfo.type:
-		"HP":
-			texture = preload("res://icon.svg") # HP Up symbol
-			print("HP UP")
-		"MP":
-			texture = preload("res://icon.svg") # MP Up symbol
-			print("MP UP")
-	match target:
-		"Player":
-			$"../../Player Status Effects".add_child(textureRect)
-		"Noob":
-			$"../../Noob Status Effects".add_child(textureRect)
-
-func updateHealthBar(damage):
-	pass
+	emit_signal("item_used_on_target", "Noob", itemInfo)
 
 func _on_item_back_button_pressed():
 	if itemLabel.text != "items":
