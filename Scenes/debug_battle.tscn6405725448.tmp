@@ -1,0 +1,68 @@
+[gd_scene load_steps=4 format=3 uid="uid://b0pjuwsob7hmh"]
+
+[ext_resource type="Script" uid="uid://dnmattws27pen" path="res://Scripts/debug_battle.gd" id="1_l7ugn"]
+[ext_resource type="PackedScene" uid="uid://dx1b2rjw58ruq" path="res://Scenes/battle_ui.tscn" id="1_tbrvn"]
+[ext_resource type="PackedScene" uid="uid://coipg8ac0efxl" path="res://Scenes/debug_battle_popup.tscn" id="3_0dfxu"]
+
+[node name="debug_battle" type="Node2D"]
+script = ExtResource("1_l7ugn")
+
+[node name="Background" type="Sprite2D" parent="."]
+position = Vector2(576, 324)
+scale = Vector2(9, 5.0625)
+
+[node name="EnemyContainer" type="HBoxContainer" parent="."]
+offset_top = 64.0
+offset_right = 1152.0
+offset_bottom = 224.0
+theme_override_constants/separation = 80
+alignment = 1
+
+[node name="Button Container" type="HBoxContainer" parent="."]
+offset_top = 224.0
+offset_right = 1152.0
+offset_bottom = 255.0
+theme_override_constants/separation = 80
+alignment = 1
+
+[node name="Summon Enemy Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Summon Enemy"
+
+[node name="Set Player Weapon Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Set Player Weapon"
+
+[node name="Set Noob Weapon Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Set Noob Weapon"
+
+[node name="Set Background Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Set Background"
+
+[node name="Give Item Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Give Item
+"
+
+[node name="End Battle Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "End Battle"
+
+[node name="Battle UI" parent="." instance=ExtResource("1_tbrvn")]
+
+[node name="debug_battle_popup" parent="." instance=ExtResource("3_0dfxu")]
+
+[node name="Debug Battle Label" type="Label" parent="."]
+offset_right = 1152.0
+offset_bottom = 23.0
+text = "DEBUG BATTLE"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Button Container/Summon Enemy Button" to="." method="_on_summon_enemy_button_pressed"]
+[connection signal="pressed" from="Button Container/Set Player Weapon Button" to="." method="_on_set_player_weapon_button_pressed"]
+[connection signal="pressed" from="Button Container/Set Noob Weapon Button" to="." method="_on_set_noob_weapon_button_pressed"]
+[connection signal="pressed" from="Button Container/Give Item Button" to="." method="_on_give_item_button_pressed"]
+[connection signal="pressed" from="Button Container/End Battle Button" to="." method="_on_end_battle_button_pressed"]
+[connection signal="visibility_changed" from="debug_battle_popup" to="." method="_on_debug_battle_popup_visibility_changed"]

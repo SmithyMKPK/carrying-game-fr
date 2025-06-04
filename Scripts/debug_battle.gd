@@ -64,7 +64,6 @@ func _on_attack_phase_cancelled():
 
 func _on_damage_finished(target, damage):
 	var targetIndex = 0
-	print(target)
 	match target:
 		"Player":
 			await $"Battle UI/General Text Label".move_dialogue_finished
@@ -323,9 +322,9 @@ func _on_item_used(target, itemInfo):
 			stats["MP"] = baseStats["MP"]
 	
 	if turnPower > 0:
+		$"Battle UI/General Text Label".setText("Heal Announcement", itemPower, target, itemType)
 		_on_apply_noob_or_player_stat_effect(target, "MP UP" if itemType == "MP" else "HP UP", turnPower, "res://Assets/HP Up Icon.png" if itemType == "HP" else "res://Assets/MP UP Icon.png")
 		return
-	mainMenuGUI.playerTurnChecker(false)
 	$"Battle UI/General Text Label".setText("Heal Announcement", itemPower, target, itemType)
 	_on_stat_healed(target, itemPower * -1, "Mana")
 	await get_tree().create_timer(3).timeout
@@ -381,6 +380,7 @@ func _on_mana_attack_failed():
 func clearDeadEnemy(enemy):
 	enemyList.erase(enemy)
 	enemiesKilled += 1
+	enemy.dropItem()
 	xpEarned += enemy.enemyData.xp
 	enemy.queue_free()
 	BattleManager.turnDecider(enemyList)

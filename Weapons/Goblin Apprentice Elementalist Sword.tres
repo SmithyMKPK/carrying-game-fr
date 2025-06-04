@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3 uid="uid://cj1p2qvxapu5x"]
+
+[ext_resource type="Script" uid="uid://cu56odo8uff72" path="res://Scripts/weapons.gd" id="1_xegig"]
+
+[resource]
+script = ExtResource("1_xegig")
+name = "Goblin Apprentice Elementalist Sword"
+whoUse = "Noob"
+desc = "A sword enchanted with the powers of the elements used by those interested in using magic."
+atkPwr = 7.0
+metadata/_custom_type_script = "uid://cu56odo8uff72"

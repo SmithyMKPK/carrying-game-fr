@@ -746,11 +746,14 @@ theme_override_font_sizes/font_size = 30
 text = "VICTORY"
 horizontal_alignment = 1
 
-[node name="Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Three Container"]
+[node name="Items Recieved Label" type="Label" parent="Victory UI/Victory Panel/Victory Screen Three Container"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "ITEMS RECIEVED:"
 horizontal_alignment = 1
+
+[node name="Label Container" type="VBoxContainer" parent="Victory UI/Victory Panel/Victory Screen Three Container"]
+layout_mode = 2
 
 [node name="Next Button" type="Button" parent="Victory UI/Victory Panel"]
 visible = false

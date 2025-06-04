@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3 uid="uid://dqorm10e07ok8"]
+
+[ext_resource type="Script" uid="uid://cu56odo8uff72" path="res://Scripts/weapons.gd" id="1_g65my"]
+
+[resource]
+script = ExtResource("1_g65my")
+name = "Debug Sword"
+whoUse = ""
+desc = "It's the debug sword. What'd you expect?"
+atkPwr = 100.0
+metadata/_custom_type_script = "uid://cu56odo8uff72"

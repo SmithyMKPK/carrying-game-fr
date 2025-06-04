@@ -20,10 +20,9 @@ FadeTransition="*res://Scenes/transition_screen.tscn"
 RunningAnimation="*res://Scenes/running_animation.tscn"
 BattleTextAnimation="*res://Scenes/battle_text_animation.tscn"
 Global="*res://Scripts/Global.gd"
-EnemyIndex="*res://Scripts/enemyIndex.gd"
-ItemIndex="*res://Scripts/itemIndex.gd"
-WeaponIndex="*res://Scripts/weaponIndex.gd"
 BattleManager="*res://Scripts/battle_manager.gd"
+WeaponIndex="*res://Scripts/WeaponIndex.gd"
+ItemIndex="*res://Scripts/ItemIndex.gd"
 
 [input]
 

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://dy2i6n4gdjfxa"]
+
+[ext_resource type="Script" uid="uid://fh5nv5fcadyy" path="res://Scripts/enemies.gd" id="1_pw5fh"]
+[ext_resource type="Texture2D" uid="uid://b8hn0sk5un7n0" path="res://icon.svg" id="2_0qvlm"]
+
+[resource]
+script = ExtResource("1_pw5fh")
+name = "Noob"
+maxHealth = 100
+speed = 35
+xp = 0
+moves = Array[Dictionary]([{
+"damage": 1,
+"name": "Slash",
+"type": "Physical"
+}, {
+"damage": 1,
+"name": "Elemental Slash",
+"type": "Elemental"
+}, {
+"name": "Defend",
+"type": "Defense"
+}, {
+"name": "Flail",
+"type": "Special"
+}])
+sprite = ExtResource("2_0qvlm")
+atkScaling = 1.0
+itemDropChance = 0.0
+metadata/_custom_type_script = "uid://fh5nv5fcadyy"

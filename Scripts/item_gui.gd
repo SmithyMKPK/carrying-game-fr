@@ -48,8 +48,10 @@ func _on_button_pressed(itemInfo, button):
 		return
 
 func _on_you_button_pressed(itemInfo):
+	$"../Main Menu GUI".playerTurnChecker(false)
 	emit_signal("item_used_on_target", "Player", itemInfo)
 func _on_noob_button_pressed(itemInfo):
+	$"../Main Menu GUI".playerTurnChecker(false)
 	emit_signal("item_used_on_target", "Noob", itemInfo)
 
 func _on_item_back_button_pressed():

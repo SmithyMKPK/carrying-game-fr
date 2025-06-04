@@ -5,7 +5,7 @@ extends Control
 @onready var enemySprite = $"Enemy Sprite"
 @onready var damageDealtLabel = $"Enemy Sprite/Damage Dealt Label"
 
-var enemyData: EnemyData
+var enemyData
 var RNG = RandomNumberGenerator.new()
 var baseStats = {}
 var currentStats = {}
@@ -15,7 +15,7 @@ signal finished_applying_stats()
 signal error_in_attack(type)
 
 func configure(enemyName):
-	var data = EnemyIndex.getEnemyData(enemyName)
+	var data = load("res://Enemies/%s.tres" % [enemyName])
 	enemyData = data
 	baseStats["HP"] = data.maxHealth
 	baseStats["Speed"] = data.speed
@@ -102,4 +102,9 @@ func removeStatusEffect(effectName):
 					currentStats["Speed"] = baseStats["Speed"]
 
 func dropItem():
+	var chance = enemyData.itemDropChance * 100
+	var dropRNGCalculation = RNG.randf_range(1, 100)
 	
+	if dropRNGCalculation <= chance:
+		Global.tempInventory.append(enemyData.itemDrop)
+		print("Dropped %s" % [enemyData.itemDrop.name])

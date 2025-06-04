@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3 uid="uid://ct61u04ai2u1d"]
+
+[ext_resource type="Script" uid="uid://cu56odo8uff72" path="res://Scripts/weapons.gd" id="1_kvgpp"]
+
+[resource]
+script = ExtResource("1_kvgpp")
+name = "Standard 1Sword"
+whoUse = "Noob"
+desc = "A noob's favorite (and only) weapon."
+atkPwr = 1.0
+metadata/_custom_type_script = "uid://cu56odo8uff72"

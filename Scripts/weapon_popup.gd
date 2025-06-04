@@ -15,7 +15,7 @@ func _on_weapon_popup_pressed(playerOrNoob):
 		pn = "Player"
 		weaponLabel.text = "which player weapon would you like to equip?"
 		for weaponData in WeaponIndex.weapons.values():
-			if weaponData.whoUse == "Player" or weaponData.whoUse == "Noob & Player":
+			if weaponData.whoUse == "Player":
 				var button = Button.new()
 				button.text = weaponData.name
 				button.connect("pressed", Callable(self, "_on_button_pressed").bind(button.text, pn))

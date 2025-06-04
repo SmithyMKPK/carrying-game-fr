@@ -25,4 +25,5 @@ var npcWeapon
 var npcStatusEffects = []
 
 # General stuffs
+var tempInventory = [] # List that goes in before the player recieves an item
 var inventory = [] # Will be an array of dictionary keys/objects

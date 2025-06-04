@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3 uid="uid://b1pm28q8sm63q"]
+
+[ext_resource type="Script" uid="uid://cu56odo8uff72" path="res://Scripts/weapons.gd" id="1_ssdv4"]
+
+[resource]
+script = ExtResource("1_ssdv4")
+name = "Standard 50Sword"
+whoUse = "Player"
+desc = "Always gotta start somewhere; even as a powerful warrior."
+atkPwr = 20.0
+metadata/_custom_type_script = "uid://cu56odo8uff72"

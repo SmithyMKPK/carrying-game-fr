@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3 uid="uid://jmp0nuxdfoph"]
+
+[ext_resource type="Resource" uid="uid://dqorm10e07ok8" path="res://Weapons/Debug Sword.tres" id="1_fwgrd"]
+[ext_resource type="Script" uid="uid://fh5nv5fcadyy" path="res://Scripts/enemies.gd" id="2_egf6s"]
+[ext_resource type="Texture2D" uid="uid://b8hn0sk5un7n0" path="res://icon.svg" id="3_qixal"]
+
+[resource]
+resource_local_to_scene = true
+script = ExtResource("2_egf6s")
+name = "Debug Enemy"
+maxHealth = 100
+speed = 40
+xp = 1000
+moves = Array[Dictionary]([{
+"damage": 20,
+"name": "Slash",
+"type": "Physical"
+}, {
+"damage": 25,
+"name": "Rock Throw",
+"type": "Physical"
+}, {
+"name": "Defend",
+"type": "Defense"
+}, {
+"name": "Summon",
+"type": "Special"
+}])
+sprite = ExtResource("3_qixal")
+atkScaling = 1.25
+itemDropChance = 1.0
+itemDrop = ExtResource("1_fwgrd")
+metadata/_custom_type_script = "uid://fh5nv5fcadyy"

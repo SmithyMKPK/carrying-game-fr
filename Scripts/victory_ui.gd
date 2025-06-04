@@ -21,6 +21,7 @@ func _on_victory_ui_animation_player_animation_finished(anim_name):
 	elif anim_name == "screen_two_shift_to_screen_three":
 		$"Victory Panel/Victory Screen Two Container".visible = false
 		currScreen = 3
+		createDroppedItemLabels()
 
 func _on_next_button_pressed():
 	if currScreen == 1:
@@ -108,6 +109,19 @@ func updateIncreaseDecreaseStatBars(hpmp, incdec):
 	if Global.investmentPoints == 0:
 		$"Victory Panel/Next Button".visible = true
 
-
 func updateIPLabel():
 	$"Victory Panel/Victory Screen Two Container/Investment Points Label".text = "IP'S: %s" % [Global.investmentPoints]
+
+func createDroppedItemLabels():
+	for itemDrop in Global.tempInventory:
+		var mainLabel = Label.new()
+		mainLabel.text = itemDrop.name
+		var subtextLabel = Label.new()
+		subtextLabel.text = itemDrop.desc
+		mainLabel.add_theme_font_size_override("font_size", 20)
+		subtextLabel.add_theme_font_size_override("font_size", 10)
+		$"Victory Panel/Victory Screen Three Container/Label Container".add_child(mainLabel)
+		$"Victory Panel/Victory Screen Three Container/Label Container".add_child(subtextLabel)
+	await get_tree().create_timer(1.5).timeout
+	$"Victory Panel/Next Button".visible = true
+	

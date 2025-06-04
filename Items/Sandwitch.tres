@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://d5m1s250dw0o"]
+
+[ext_resource type="Script" uid="uid://c0q6kn173nih" path="res://Scripts/items.gd" id="1_2htom"]
+
+[resource]
+script = ExtResource("1_2htom")
+name = "Sandwitch"
+desc = "Something the Noob brought to keep them contained during their journey..."
+type = "MP"
+itemPower = 20
+turnPower = 0
+metadata/_custom_type_script = "uid://c0q6kn173nih"

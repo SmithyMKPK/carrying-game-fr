@@ -86,7 +86,7 @@ func npcMoveCalculator(selectedMove, atkScaling, target, npcName):
 				emit_signal("attack_dodged", target)
 				BattleTextAnimation.transition("dodged_animation")
 				return
-			damage = snappedf((atkScaling * selectedMove["Damage"]) * critMultiplier * defenseMultiplier * rngFactor, 0.01)
+			damage = snappedf((atkScaling * selectedMove["damage"]) * critMultiplier * defenseMultiplier * rngFactor, 0.01)
 			if str(npcName) != "Noob":
 				damageTaken += damage
 			else:
@@ -161,7 +161,7 @@ func dodgedCalculator() -> bool:
 
 # LETS GO GAMBLING V3~
 func elementalEffectCalculator() -> int:
-	var chanceofGettingElement = RNG.randi_range(1, 100) # Change back to 100 when finished debugging
+	var chanceofGettingElement = RNG.randi_range(1, 40) # Change back to 100 when finished debugging
 	var chosenElementIndex = RNG.randi_range(0, 2)
 	if chanceofGettingElement <= 40: # 40 percent chance of proccing an effect
 		return chosenElementIndex
@@ -266,8 +266,9 @@ func turnCycle():
 	currentTurnIndex += 1
 
 func noobTurnCalculator(RandomNum, target):
-	var noob = EnemyIndex.enemies["Noob"]
+	var noob = load("res://Enemies/noob.tres")
 	var wepPower = Global.npcWeapon.atkPwr if Global.npcWeapon != null else 0
+	
 	RandomNum = 55
 	
 	# Establishes chances for moves
