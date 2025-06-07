@@ -10,6 +10,7 @@ script = ExtResource("2_egf6s")
 name = "Debug Enemy"
 maxHealth = 100
 speed = 40
+mana = 0
 xp = 1000
 moves = Array[Dictionary]([{
 "damage": 20,

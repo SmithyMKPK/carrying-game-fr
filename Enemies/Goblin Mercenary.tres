@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3 uid="uid://bcynx5wn8iub0"]
+
+[ext_resource type="Script" uid="uid://fh5nv5fcadyy" path="res://Scripts/enemies.gd" id="1_aiy7b"]
+[ext_resource type="Resource" uid="uid://crlycf1uxhd8c" path="res://Weapons/Goblin Mercenary Sword.tres" id="1_yuj8h"]
+[ext_resource type="Texture2D" uid="uid://b8hn0sk5un7n0" path="res://icon.svg" id="3_inhtd"]
+
+[resource]
+script = ExtResource("1_aiy7b")
+name = "Goblin Mercenary"
+maxHealth = 130
+speed = 45
+mana = 0
+xp = 100
+moves = Array[Dictionary]([{
+"damage": 35,
+"name": "Assassinate",
+"type": "Physical"
+}, {
+"name": "Defend",
+"type": "Defense"
+}, {
+"damage": 30,
+"name": "Stab",
+"type": "Physical"
+}])
+sprite = ExtResource("3_inhtd")
+atkScaling = 1.35
+itemDropChance = 0.45
+itemDrop = ExtResource("1_yuj8h")
+metadata/_custom_type_script = "uid://fh5nv5fcadyy"

@@ -46,7 +46,6 @@ func _on_run_button_pressed():
 	self.visible = false
 	RunningAnimation.transition()
 	await get_tree().create_timer(3).timeout
-	RunningAnimation.on_running_transition_finished.emit()
 	runResults(runValue)
 
 func runResults(runValue):
@@ -55,8 +54,7 @@ func runResults(runValue):
 		$"../Run GUI/Run Results".text = "Run Successful :)"
 		FadeTransition.transition()
 		await FadeTransition.on_fade_transition_finished
-		# End turn
-		print("End turn")
+		get_tree().change_scene_to_file("res://Scenes/main_demo_world.tscn")
 	else:
 		$"../Run GUI/Run Results".text = "Run unsuccessful :("
 		await get_tree().create_timer(1).timeout

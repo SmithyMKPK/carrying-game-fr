@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3 uid="uid://cabpvhnnm2gqu"]
+
+[ext_resource type="Resource" uid="uid://bf3h01a31kk2r" path="res://Weapons/Goblin Grunt Sword.tres" id="1_jdgb5"]
+[ext_resource type="Script" uid="uid://fh5nv5fcadyy" path="res://Scripts/enemies.gd" id="1_pxdkr"]
+[ext_resource type="Texture2D" uid="uid://b8hn0sk5un7n0" path="res://icon.svg" id="3_8qpta"]
+
+[resource]
+script = ExtResource("1_pxdkr")
+name = "Goblin Grunt"
+maxHealth = 100
+speed = 35
+mana = 0
+xp = 75
+moves = Array[Dictionary]([{
+"damage": 20,
+"name": "Slash",
+"type": "Physical"
+}, {
+"name": "Summon",
+"type": "Special"
+}, {
+"damage": 15,
+"name": "Slingshot",
+"type": "Physical"
+}])
+sprite = ExtResource("3_8qpta")
+atkScaling = 1.1
+itemDropChance = 50.0
+itemDrop = ExtResource("1_jdgb5")
+metadata/_custom_type_script = "uid://fh5nv5fcadyy"

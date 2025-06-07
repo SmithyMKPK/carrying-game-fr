@@ -28,8 +28,36 @@ func _on_next_button_pressed():
 		$"Victory Panel/Victory Screen Two Container".visible = true
 		$"Victory UI Animation Player".play("screen_one_shift_to_screen_two")
 	if currScreen == 2:
+		match $"Victory Panel/Victory Screen Two Container/Max HP Stat Bar Container/Base HP Bar".value:
+			5:
+				Global.noobCurrentStats["MHP"] = 80
+			6:
+				Global.noobCurrentStats["MHP"] = 85
+			7:
+				Global.noobCurrentStats["MHP"] = 90
+			8:
+				Global.noobCurrentStats["MHP"] = 95
+			9:
+				Global.noobCurrentStats["MHP"] = 100
+			10:
+				Global.noobCurrentStats["MHP"] = 110
+		match $"Victory Panel/Victory Screen Two Container/Max MP Stat Bar Container/Base MP Bar".value:
+			5:
+				Global.noobCurrentStats["MMP"] = 55
+			6:
+				Global.noobCurrentStats["MMP"] = 60
+			7:
+				Global.noobCurrentStats["MMP"] = 65
+			8:
+				Global.noobCurrentStats["MMP"] = 70
+			9:
+				Global.noobCurrentStats["MMP"] = 75
+			10:
+				Global.noobCurrentStats["MMP"] = 80
 		$"Victory Panel/Victory Screen Three Container".visible = true
 		$"Victory UI Animation Player".play("screen_two_shift_to_screen_three")
+	if currScreen == 3:
+		get_tree().change_scene_to_file("res://Scenes/main_demo_world.tscn")
 
 func _on_decrease_max_hp_button_pressed():
 	updateIncreaseDecreaseStatBars("HP", "Dec")
@@ -122,6 +150,7 @@ func createDroppedItemLabels():
 		subtextLabel.add_theme_font_size_override("font_size", 10)
 		$"Victory Panel/Victory Screen Three Container/Label Container".add_child(mainLabel)
 		$"Victory Panel/Victory Screen Three Container/Label Container".add_child(subtextLabel)
+		Global.inventory.append(itemDrop)
 	await get_tree().create_timer(1.5).timeout
 	$"Victory Panel/Next Button".visible = true
 	

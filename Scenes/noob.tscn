@@ -1,0 +1,82 @@
+[gd_scene load_steps=10 format=3 uid="uid://df0uv0ev7rw4u"]
+
+[ext_resource type="Script" uid="uid://mdfufe0mciov" path="res://Scripts/Noob States/noob.gd" id="1_jx1jo"]
+[ext_resource type="Texture2D" uid="uid://y0n8up582ylt" path="res://Assets/Noob Animation.png" id="2_u442m"]
+[ext_resource type="Script" uid="uid://bq5fshs8bobmj" path="res://Scripts/Noob States/state_machine.gd" id="3_e1qhk"]
+[ext_resource type="Script" uid="uid://cfjj68myw3sca" path="res://Scripts/Noob States/noob_idle.gd" id="4_55yng"]
+[ext_resource type="Script" uid="uid://bxciaiklpgu42" path="res://Scripts/Noob States/noob_follow.gd" id="5_u442m"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_55yng"]
+size = Vector2(16, 22.25)
+
+[sub_resource type="Animation" id="Animation_fprlv"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_6bih3"]
+resource_name = "excited"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 1]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_mh8yg"]
+_data = {
+&"RESET": SubResource("Animation_fprlv"),
+&"excited": SubResource("Animation_6bih3")
+}
+
+[node name="Noob" type="CharacterBody2D"]
+script = ExtResource("1_jx1jo")
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+position = Vector2(0, 3.125)
+scale = Vector2(3, 3)
+shape = SubResource("RectangleShape2D_55yng")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(3, 3)
+texture = ExtResource("2_u442m")
+vframes = 2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_mh8yg")
+}
+speed_scale = 4.0
+
+[node name="State Machine" type="Node" parent="." node_paths=PackedStringArray("initialState")]
+script = ExtResource("3_e1qhk")
+initialState = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="State Machine" node_paths=PackedStringArray("noob")]
+script = ExtResource("4_55yng")
+noob = NodePath("../..")
+moveSpeed = 200.0
+metadata/_custom_type_script = "uid://cfjj68myw3sca"
+
+[node name="Follow" type="Node" parent="State Machine" node_paths=PackedStringArray("noob")]
+script = ExtResource("5_u442m")
+noob = NodePath("../..")
+moveSpeed = 300
+metadata/_custom_type_script = "uid://bxciaiklpgu42"

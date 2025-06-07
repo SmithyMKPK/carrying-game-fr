@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3 uid="uid://dt3uxa0uwrhvx"]
+
+[ext_resource type="Script" uid="uid://fh5nv5fcadyy" path="res://Scripts/enemies.gd" id="1_k374v"]
+[ext_resource type="Resource" uid="uid://cj1p2qvxapu5x" path="res://Weapons/Goblin Apprentice Elementalist Sword.tres" id="1_rpiiu"]
+[ext_resource type="Texture2D" uid="uid://b8hn0sk5un7n0" path="res://icon.svg" id="3_fxb3k"]
+
+[resource]
+script = ExtResource("1_k374v")
+name = "Apprentice Goblin Elementalist"
+maxHealth = 90
+speed = 20
+mana = 0
+xp = 80
+moves = Array[Dictionary]([{
+"damage": 10,
+"name": "Bonk",
+"type": "Physical"
+}, {
+"damage": 16,
+"name": "Elemental Wisp",
+"type": "Elemental"
+}])
+sprite = ExtResource("3_fxb3k")
+atkScaling = 1.1
+itemDropChance = 0.5
+itemDrop = ExtResource("1_rpiiu")
+metadata/_custom_type_script = "uid://fh5nv5fcadyy"

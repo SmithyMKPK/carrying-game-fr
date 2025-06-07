@@ -1,0 +1,231 @@
+[gd_scene load_steps=2 format=3 uid="uid://cm3fqit6kc4lx"]
+
+[ext_resource type="Script" uid="uid://d14lfbkp3g5ix" path="res://Scripts/intro_screen.gd" id="1_vxnr6"]
+
+[node name="Intro Screen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_vxnr6")
+
+[node name="Button Container" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 448.0
+offset_top = 224.0
+offset_right = 704.0
+offset_bottom = 448.0
+theme_override_constants/separation = 15
+
+[node name="Play Demo Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Play Demo"
+
+[node name="Options Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Options"
+
+[node name="Credits Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Credits"
+
+[node name="Patch Notes Button" type="Button" parent="Button Container"]
+layout_mode = 2
+text = "Patch Notes"
+
+[node name="Title Label" type="Label" parent="." groups=["Labels"]]
+layout_mode = 2
+offset_left = 272.0
+offset_top = 104.0
+offset_right = 881.0
+offset_bottom = 173.0
+theme_override_font_sizes/font_size = 50
+text = "THE NOOB GAME (DEMO)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Subtitle Label" type="Label" parent="." groups=["Labels"]]
+layout_mode = 2
+offset_left = 272.0
+offset_top = 144.0
+offset_right = 881.0
+offset_bottom = 213.0
+theme_override_font_sizes/font_size = 25
+text = "By: Sumisuey"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 2
+ellipsis_char = "-"
+
+[node name="Splash Text Label" type="Label" parent="." groups=["Labels"]]
+layout_mode = 2
+offset_left = 664.0
+offset_top = -80.0
+offset_right = 1273.0
+offset_bottom = -11.0
+rotation = 0.602139
+theme_override_font_sizes/font_size = 15
+text = "placeholder"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Any other Screen" type="Control" parent="."]
+visible = false
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="Other Menus Panel" type="Panel" parent="Any other Screen"]
+layout_mode = 0
+offset_left = 320.0
+offset_top = 128.0
+offset_right = 832.0
+offset_bottom = 512.0
+
+[node name="Other Menus Label" type="Label" parent="Any other Screen"]
+layout_mode = 0
+offset_left = 320.0
+offset_top = 128.0
+offset_right = 832.0
+offset_bottom = 151.0
+text = "Placeholder"
+horizontal_alignment = 1
+
+[node name="Credits Stuffs" type="VBoxContainer" parent="Any other Screen"]
+visible = false
+layout_mode = 0
+offset_left = 320.0
+offset_top = 160.0
+offset_right = 832.0
+offset_bottom = 448.0
+
+[node name="Credits Label" type="Label" parent="Any other Screen/Credits Stuffs"]
+layout_mode = 2
+text = "Game Design, Programming, Art:
+Sumisuey
+
+Engine:
+(The GOAT) Godot Engine
+Tutorials
+Coding Quests, DevWorm, Bitlytic (THE GOAT),
+Special Thanks to:
+Codimon
+
+Made for the Sitta Games Gamejam"
+horizontal_alignment = 1
+
+[node name="Patch Notes Stuffs" type="VBoxContainer" parent="Any other Screen"]
+visible = false
+layout_mode = 0
+offset_left = 320.0
+offset_top = 160.0
+offset_right = 832.0
+offset_bottom = 448.0
+
+[node name="Patch Notes Label" type="Label" parent="Any other Screen/Patch Notes Stuffs"]
+layout_mode = 2
+text = "Version 1.0.0 - MVP Release
+Latest Changes:
+- Added Battle System
+- Noob can level up
+- Inventory system added
+
+If you encounter any bugs, please share them in the comments"
+horizontal_alignment = 1
+
+[node name="Options Stuffs" type="VBoxContainer" parent="Any other Screen"]
+visible = false
+layout_mode = 0
+offset_left = 320.0
+offset_top = 160.0
+offset_right = 832.0
+offset_bottom = 448.0
+theme_override_constants/separation = 20
+
+[node name="Movement Style Label" type="Label" parent="Any other Screen/Options Stuffs"]
+layout_mode = 2
+text = "Movement Style"
+horizontal_alignment = 1
+
+[node name="WASD or Arrow Keys" type="HBoxContainer" parent="Any other Screen/Options Stuffs"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="WASD Checkbox" type="CheckBox" parent="Any other Screen/Options Stuffs/WASD or Arrow Keys"]
+layout_mode = 2
+text = "WASD"
+
+[node name="Arrow Keys" type="CheckBox" parent="Any other Screen/Options Stuffs/WASD or Arrow Keys"]
+layout_mode = 2
+text = "Arrow Keys"
+
+[node name="Open Inventory Label" type="Label" parent="Any other Screen/Options Stuffs"]
+layout_mode = 2
+text = "Open Inventory"
+horizontal_alignment = 1
+
+[node name="Tab or E" type="HBoxContainer" parent="Any other Screen/Options Stuffs"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="WASD Checkbox" type="CheckBox" parent="Any other Screen/Options Stuffs/Tab or E"]
+layout_mode = 2
+text = "Tab"
+
+[node name="Arrow Keys" type="CheckBox" parent="Any other Screen/Options Stuffs/Tab or E"]
+layout_mode = 2
+text = "E"
+
+[node name="Volume Label" type="Label" parent="Any other Screen/Options Stuffs"]
+layout_mode = 2
+text = "Volume"
+horizontal_alignment = 1
+
+[node name="Volume and SFX" type="HBoxContainer" parent="Any other Screen/Options Stuffs"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Volume" type="VBoxContainer" parent="Any other Screen/Options Stuffs/Volume and SFX"]
+layout_mode = 2
+
+[node name="Volume HSlider" type="HSlider" parent="Any other Screen/Options Stuffs/Volume and SFX/Volume"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+value = 100.0
+
+[node name="Volume Label" type="Label" parent="Any other Screen/Options Stuffs/Volume and SFX/Volume"]
+layout_mode = 2
+text = "Volume"
+horizontal_alignment = 1
+
+[node name="SFX" type="VBoxContainer" parent="Any other Screen/Options Stuffs/Volume and SFX"]
+layout_mode = 2
+
+[node name="SfxHSlider" type="HSlider" parent="Any other Screen/Options Stuffs/Volume and SFX/SFX"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+value = 100.0
+
+[node name="SFX Label" type="Label" parent="Any other Screen/Options Stuffs/Volume and SFX/SFX"]
+layout_mode = 2
+text = "SFX"
+horizontal_alignment = 1
+
+[node name="Back Button" type="Button" parent="Any other Screen"]
+layout_mode = 0
+offset_left = 320.0
+offset_top = 448.0
+offset_right = 832.0
+offset_bottom = 511.0
+text = "Back"
+
+[connection signal="pressed" from="Button Container/Play Demo Button" to="." method="_on_play_demo_button_pressed"]
+[connection signal="pressed" from="Button Container/Options Button" to="." method="_on_options_button_pressed"]
+[connection signal="pressed" from="Button Container/Credits Button" to="." method="_on_credits_button_pressed"]
+[connection signal="pressed" from="Button Container/Patch Notes Button" to="." method="_on_patch_notes_button_pressed"]
+[connection signal="pressed" from="Any other Screen/Back Button" to="." method="_on_back_button_pressed"]

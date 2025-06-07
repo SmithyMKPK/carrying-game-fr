@@ -1,0 +1,177 @@
+[gd_scene load_steps=2 format=3 uid="uid://bm10jipxen8yn"]
+
+[ext_resource type="Script" uid="uid://rsuba06dk284" path="res://Scripts/inventory_screen.gd" id="1_strtq"]
+
+[node name="Inventory Screen" type="CanvasLayer"]
+script = ExtResource("1_strtq")
+
+[node name="Inventory Panel" type="Panel" parent="."]
+offset_left = 224.0
+offset_top = 104.0
+offset_right = 800.0
+offset_bottom = 488.0
+
+[node name="Button Container" type="HBoxContainer" parent="Inventory Panel"]
+layout_mode = 0
+offset_left = 224.0
+offset_right = 576.0
+offset_bottom = 40.0
+theme_override_constants/separation = 50
+alignment = 1
+
+[node name="Stats Button" type="Button" parent="Inventory Panel/Button Container"]
+layout_mode = 2
+text = "Stats (IN DEV)"
+
+[node name="Enemy Index" type="Button" parent="Inventory Panel/Button Container"]
+layout_mode = 2
+text = "Enemy Index (IN DEV)"
+
+[node name="You Label" type="Label" parent="Inventory Panel"]
+layout_mode = 2
+offset_right = 224.0
+offset_bottom = 23.0
+focus_mode = 1
+text = "You"
+horizontal_alignment = 1
+
+[node name="You Button" type="Button" parent="Inventory Panel"]
+layout_mode = 0
+offset_right = 224.0
+offset_bottom = 24.0
+disabled = true
+flat = true
+
+[node name="You Container" type="VBoxContainer" parent="Inventory Panel"]
+layout_mode = 0
+offset_top = 24.0
+offset_right = 224.0
+offset_bottom = 189.0
+alignment = 1
+
+[node name="Player HP Label" type="Label" parent="Inventory Panel/You Container"]
+layout_mode = 2
+text = "HP: (HP)"
+
+[node name="Player MP Label" type="Label" parent="Inventory Panel/You Container"]
+layout_mode = 2
+text = "MP: (MP)"
+
+[node name="Player Current Weapon" type="Label" parent="Inventory Panel/You Container"]
+layout_mode = 2
+text = "Weapon: (weapon name)"
+
+[node name="Player Attack Power Label" type="Label" parent="Inventory Panel/You Container"]
+layout_mode = 2
+text = "Atk Pwr: 1.5"
+
+[node name="Player Level Label" type="Label" parent="Inventory Panel/You Container"]
+layout_mode = 2
+text = "Lvl: MAX"
+
+[node name="Player XP Label" type="Label" parent="Inventory Panel/You Container"]
+layout_mode = 2
+text = "XP: MAX"
+
+[node name="Noob Label" type="Label" parent="Inventory Panel"]
+layout_mode = 2
+offset_top = 192.0
+offset_right = 224.0
+offset_bottom = 215.0
+focus_mode = 1
+text = "Noob"
+horizontal_alignment = 1
+
+[node name="Noob Button" type="Button" parent="Inventory Panel"]
+layout_mode = 0
+offset_top = 192.0
+offset_right = 224.0
+offset_bottom = 216.0
+disabled = true
+flat = true
+
+[node name="Noob Container" type="VBoxContainer" parent="Inventory Panel"]
+layout_mode = 0
+offset_top = 216.0
+offset_right = 224.0
+offset_bottom = 381.0
+alignment = 1
+
+[node name="Noob HP Label" type="Label" parent="Inventory Panel/Noob Container"]
+layout_mode = 2
+text = "HP: (HP)"
+
+[node name="Noob MP Label" type="Label" parent="Inventory Panel/Noob Container"]
+layout_mode = 2
+text = "MP: (MP)"
+
+[node name="Noob Current Weapon" type="Label" parent="Inventory Panel/Noob Container"]
+layout_mode = 2
+text = "Weapon: (weapon name)"
+
+[node name="Noob Attack Power Label" type="Label" parent="Inventory Panel/Noob Container"]
+layout_mode = 2
+text = "Atk Pwr: (atk pwr)"
+
+[node name="Noob Level Label" type="Label" parent="Inventory Panel/Noob Container"]
+layout_mode = 2
+text = "Lvl: (Lvl)"
+
+[node name="Noob XP Label" type="Label" parent="Inventory Panel/Noob Container"]
+layout_mode = 2
+text = "XP: (XP)"
+
+[node name="Inventory Label" type="Label" parent="Inventory Panel"]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 64.0
+offset_right = 576.0
+offset_bottom = 87.0
+text = "INVENTORY"
+horizontal_alignment = 1
+
+[node name="Inventory Scroll Container" type="ScrollContainer" parent="Inventory Panel"]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 96.0
+offset_right = 576.0
+offset_bottom = 280.0
+horizontal_scroll_mode = 0
+
+[node name="Inventory VBox" type="VBoxContainer" parent="Inventory Panel/Inventory Scroll Container"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 15
+
+[node name="Description Label" type="Label" parent="Inventory Panel"]
+layout_mode = 2
+offset_left = 288.0
+offset_top = 280.0
+offset_right = 576.0
+offset_bottom = 352.0
+theme_override_font_sizes/font_size = 8
+text = "Description "
+autowrap_mode = 2
+
+[node name="Use Button" type="Button" parent="Inventory Panel"]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 352.0
+offset_right = 416.0
+offset_bottom = 383.0
+text = "Use"
+
+[node name="Cancel Button" type="Button" parent="Inventory Panel"]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 352.0
+offset_right = 568.0
+offset_bottom = 383.0
+text = "Cancel"
+
+[connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
+[connection signal="pressed" from="Inventory Panel/You Button" to="." method="_on_you_button_pressed"]
+[connection signal="pressed" from="Inventory Panel/Noob Button" to="." method="_on_noob_button_pressed"]
+[connection signal="pressed" from="Inventory Panel/Use Button" to="." method="_on_use_button_pressed"]
+[connection signal="pressed" from="Inventory Panel/Cancel Button" to="." method="_on_cancel_button_pressed"]

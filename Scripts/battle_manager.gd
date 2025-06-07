@@ -239,7 +239,7 @@ func turnDecider(enemyList):
 	
 	# Appending speed for the Player + NPC
 	turnOrder.append({"speed": Global.playerCurrentStats["Speed"], "actor": "Player"})
-	turnOrder.append({"speed": Global.npcCurrentStats["Speed"], "actor": "Noob"})
+	turnOrder.append({"speed": Global.noobCurrentStats["Speed"], "actor": "Noob"})
 	
 	# Appending speed for each enemy
 	for enemy in enemyList:
@@ -269,8 +269,6 @@ func noobTurnCalculator(RandomNum, target):
 	var noob = load("res://Enemies/noob.tres")
 	var wepPower = Global.npcWeapon.atkPwr if Global.npcWeapon != null else 0
 	
-	RandomNum = 55
-	
 	# Establishes chances for moves
 	if RandomNum >= 1 && RandomNum < 50:
 		npcMoveCalculator(noob.moves[0], wepPower, target, "Noob") # noob.moves[0] = "Slash"
@@ -285,7 +283,7 @@ func noobTurnCalculator(RandomNum, target):
 		npcMoveCalculator(noob.moves[3], null, "Noob", "Noob") # noob.moves[3] = "Attack itself"
 
 func manaCalculator(noobPlayer, manaValue):
-	var stats = Global.npcCurrentStats if noobPlayer == "Noob" else Global.playerCurrentStats
+	var stats = Global.noobCurrentStats if noobPlayer == "Noob" else Global.playerCurrentStats
 	stats["MP"] -= manaValue
 	if stats["MP"] >= 0:
 		emit_signal("stat_healed", noobPlayer, manaValue, "Mana") 
@@ -297,7 +295,7 @@ func manaCalculator(noobPlayer, manaValue):
 func healParty(target):
 	if target == "Player" || target == "Noob":
 		Global.playerCurrentStats["HP"] = Global.DEFAULTPLAYERSTATS["HP"]
-		Global.npcCurrentStats["HP"] = Global.DEFAULTNPCSTATS["HP"]
+		Global.noobCurrentStats["HP"] = Global.DEFAULTNPCSTATS["HP"]
 		emit_signal("stat_healed", target, null, "HP") # Set to null because healParty heals one person of used by an enemy and everyone if used by the player.
 	else:
 		emit_signal("stat_healed", target, target.baseStats["HP"], "HP")

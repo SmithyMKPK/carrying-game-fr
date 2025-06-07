@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://dirxw38eb71g4"]
+
+[ext_resource type="Script" uid="uid://brlka7c1wv4we" path="res://Scripts/the_real_battle_script.gd" id="1_m7l32"]
+[ext_resource type="PackedScene" uid="uid://dx1b2rjw58ruq" path="res://Scenes/battle_ui.tscn" id="2_1t3xi"]
+
+[node name="The REAL Battle" type="Node2D"]
+script = ExtResource("1_m7l32")
+
+[node name="EnemyContainer" type="HBoxContainer" parent="."]
+offset_top = 64.0
+offset_right = 1152.0
+offset_bottom = 224.0
+theme_override_constants/separation = 80
+alignment = 1
+
+[node name="Battle UI" parent="." instance=ExtResource("2_1t3xi")]
